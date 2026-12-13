@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Spor Toto Tahmin Botu</title>
+<style>
+:root{--zemin:#004A7F;--koyu:#003A66;--altin:#D4A72C;--ev:#004A7F;--dep:#C2410C;--ber:#8A94A0;--yazi:#1A1A1A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--zemin);color:#fff;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:520px;margin:0 auto;padding:12px 12px 48px}
+h1{font-size:19px;margin:6px 0 10px}
+button,select,input{font:inherit}
+.btn{background:var(--altin);color:var(--yazi);border:0;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer}
+.btn.ikinci{background:transparent;color:#fff;border:1px solid #ffffff66}
+.btn.sec{outline:3px solid #fff}
+.btn:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ust{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.sekme{display:flex;gap:8px}
+.kart{background:#fff;color:var(--yazi);border-radius:12px;padding:12px;margin:10px 0}
+.kart h2{font-size:16px;margin:0 0 2px}
+.sil{color:#5b6670;font-size:13px}
+.s{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.r{display:flex;align-items:center;gap:8px;margin:5px 0}
+.r b{width:52px;font-size:13px;font-weight:600}
+.bar{flex:1;display:flex;height:20px;border-radius:5px;overflow:hidden;background:#e6eaee}
+.bar i{color:#fff;font-style:normal;font-size:11px;line-height:20px;text-align:center;overflow:hidden;white-space:nowrap}
+.pick{display:inline-block;background:var(--altin);color:var(--yazi);border-radius:6px;padding:2px 10px;font-weight:700;margin-right:6px}
+.ok{color:#0a7a3d;font-weight:700}.no{color:#b3261e;font-weight:700}
+details{margin-top:6px}summary{cursor:pointer;color:var(--koyu);font-weight:600}
+.ozet{background:var(--koyu);border-radius:10px;padding:10px 12px;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:5px 4px;border-bottom:1px solid #e1e5e9;text-align:center}
+th:first-child,td:first-child{text-align:left}
+.eksik td{background:#fde7e4;color:#b3261e;font-weight:600}
+.kismi{color:#b45309;font-weight:600}
+.scroll{overflow-x:auto}
+input,select{width:100%;padding:10px;border-radius:8px;border:1px solid #c5ccd3;margin:4px 0 10px}
+.hata{background:#fde7e4;color:#8c1d18;border-radius:8px;padding:8px 10px;margin:8px 0}
+.mut{color:#7a858f;font-size:13px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SB_URL = "https://yqfyphxtwgcafykmpdph.supabase.co";
+const SUTUNLAR = [["pick_safe","Güvenli"],["pick_balanced","Dengeli"],["pick_aggressive","Agresif"]];
+const app = document.getElementById("app");
+let sb, durum = {sekme:"kupon", sutun:"pick_safe", kuponId:null};
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = p => p == null ? null : Math.round(Number(p) * 100);
+const zaman = t => t ? new Date(t).toLocaleString("tr-TR", {dateStyle:"short", timeStyle:"short"}) : "—";
+const son = (dizi, alan) => (dizi || []).slice().sort((a, b) => String(b[alan]).localeCompare(String(a[alan])))[0];
+const hata = (e) => `<div class="hata">Hata: ${esc(e.message || e)}. Sayfayı yenile; sürerse çıkış yapıp yeniden gir.</div>`;
+
+function baslat() {
+  const key = localStorage.getItem("stb_key");
+  if (!key) return anahtarEkrani();
+  sb = supabase.createClient(SB_URL, key);
+  sb.auth.getSession().then(({data}) => data.session ? ana() : girisEkrani());
+}
+
+function anahtarEkrani() {
+  app.innerHTML = `<h1>İlk kurulum</h1><div class="kart"><p>Supabase'teki <b>publishable key</b> değerini bir kez yapıştır. Bu anahtar tarayıcıya konabilir, gizli değildir. <b>Secret key'i buraya yapıştırma.</b></p>
+  <input id="k" placeholder="sb_publishable_..." autocomplete="off"><button class="btn" id="kaydet">Kaydet</button><div id="m"></div></div>`;
+  document.getElementById("kaydet").onclick = () => {
+    const v = document.getElementById("k").value.trim();
+    if (!v || /secret/i.test(v) || v.startsWith("sb_secret")) {
+      document.getElementById("m").innerHTML = '<div class="hata">Bu bir publishable key olmalı (sb_publishable_ ile başlar).</div>'; return;
+    }
+    localStorage.setItem("stb_key", v); baslat();
+  };
+}
+
+function girisEkrani(mesaj) {
+  app.innerHTML = `<h1>Spor Toto Tahmin Botu</h1><div class="kart"><label>E-posta<input id="e" type="email" autocomplete="username"></label>
+  <label>Şifre<input id="p" type="password" autocomplete="current-password"></label><button class="btn" id="g">Giriş yap</button>${mesaj ? `<div class="hata">${esc(mesaj)}</div>` : ""}
+  <p class="mut"><a href="#" id="sifirla" style="color:#004A7F">Anahtarı değiştir</a></p></div>`;
+  document.getElementById("sifirla").onclick = e => { e.preventDefault(); localStorage.removeItem("stb_key"); baslat(); };
+  document.getElementById("g").onclick = async () => {
+    const {error} = await sb.auth.signInWithPassword({email: document.getElementById("e").value.trim(), password: document.getElementById("p").value});
+    error ? girisEkrani("Giriş olmadı: e-posta veya şifre hatalı.") : ana();
+  };
+}
+
+function ana() {
+  app.innerHTML = `<div class="ust"><div class="sekme">
+    <button class="btn ${durum.sekme==="kupon"?"sec":""}" data-s="kupon">Kupon</button>
+    <button class="btn ${durum.sekme==="kontrol"?"sec":""}" data-s="kontrol">Kontrol</button></div>
+    <button class="btn ikinci" id="cikis">Çıkış</button></div><div id="icerik">Yükleniyor…</div>`;
+  app.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { durum.sekme = b.dataset.s; ana(); });
+  document.getElementById("cikis").onclick = async () => { await sb.auth.signOut(); girisEkrani(); };
+  (durum.sekme === "kupon" ? kuponGoster : kontrolGoster)().catch(e => document.getElementById("icerik").innerHTML = hata(e));
+}
+
+async function kuponGoster() {
+  const ic = document.getElementById("icerik");
+  const {data: kuponlar, error} = await sb.from("coupons").select("id,season,week,status").order("season", {ascending:false}).order("week", {ascending:false}).limit(60);
+  if (error) throw error;
+  if (!kuponlar.length) { ic.innerHTML = '<div class="kart">Henüz kupon yok. Actions\'ta "Kupon topla" işini çalıştır.</div>'; return; }
+  if (!kuponlar.find(k => k.id === durum.kuponId)) durum.kuponId = kuponlar[0].id;
+  const {data: maclar, error: e2} = await sb.from("coupon_matches").select("*, predictions(*), odds_snapshots(*)").eq("coupon_id", durum.kuponId).order("match_no");
+  if (e2) throw e2;
+
+  let dogru = 0, say = 0, tahminli = 0;
+  const kartlar = maclar.map(m => {
+    const t = son(m.predictions, "created_at"), o = son(m.odds_snapshots, "taken_at");
+    const pick = t ? t[durum.sutun] : null;
+    if (t) tahminli++;
+    let isaret = "";
+    if (pick && m.result) { say++; const d = pick.includes(m.result); if (d) dogru++; isaret = d ? '<span class="ok">✓</span>' : '<span class="no">✗</span>'; }
+    const satir = (ad, a) => !a || a[0] == null ? `<div class="r"><b>${ad}</b><span class="mut">veri yok</span></div>` :
+      `<div class="r"><b>${ad}</b><div class="bar"><i style="width:${a[0]}%;background:var(--ev)">${a[0]}</i><i style="width:${a[1]}%;background:var(--ber)">${a[1]}</i><i style="width:${a[2]}%;background:var(--dep)">${a[2]}</i></div></div>`;
+    const dis = t && t.rationale ? `<details><summary>Gerekçe</summary><p>${esc(t.rationale)}</p></details>` : "";
+    return `<div class="kart"><div class="s"><h2>${m.match_no}. ${esc(m.home)} – ${esc(m.away)}</h2><span>${m.score ? esc(m.score) + " (" + esc(m.result) + ")" : ""}</span></div>
+      <div class="sil">${m.kickoff ? zaman(m.kickoff) : "saat bilinmiyor"}${m.competition ? " · " + esc(m.competition) : ""}${m.needs_review ? " · eşleşme kontrol bekliyor" : ""}</div>
+      ${satir("Bot", t ? [pct(t.p1), pct(t.px), pct(t.p2)] : null)}${satir("Piyasa", o ? [pct(o.p1), pct(o.px), pct(o.p2)] : null)}${satir("Halk", [m.crowd_1, m.crowd_x, m.crowd_2])}
+      <div style="margin-top:6px">${pick ? `<span class="pick">${esc(pick)}</span>${isaret}` : '<span class="mut">Kilitli tahmin yok</span>'}
+      ${t && t.locked_at ? `<span class="mut">kilit ${zaman(t.locked_at)}</span>` : ""}</div>${dis}</div>`;
+  }).join("");
+
+  ic.innerHTML = `<select id="hafta" aria-label="Hafta">${kuponlar.map(k => `<option value="${k.id}" ${k.id === durum.kuponId ? "selected" : ""}>${esc(k.season)} · ${k.week}. hafta (${esc(k.status)})</option>`).join("")}</select>
+    <div class="sekme">${SUTUNLAR.map(([a, ad]) => `<button class="btn ${durum.sutun === a ? "sec" : ""}" data-c="${a}">${ad}</button>`).join("")}</div>
+    <div class="ozet">${tahminli ? `${tahminli}/15 maçta tahmin var.${say ? ` Sonuçlanan ${say} maçta <b>${dogru} doğru</b>.` : " Sonuç bekleniyor."}` : "Bu hafta için kilitli tahmin yok (geçmişe dönük eklenemez)."}</div>${kartlar}`;
+  document.getElementById("hafta").onchange = e => { durum.kuponId = Number(e.target.value); ana(); };
+  ic.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { durum.sutun = b.dataset.c; ana(); });
+}
+
+async function kontrolGoster() {
+  const ic = document.getElementById("icerik");
+  const {data: kp, error} = await sb.from("coupons").select("season,week,status,coupon_matches(result,crowd_1,predictions(id),odds_snapshots(id))").order("season").order("week");
+  if (error) throw error;
+  const sezon = kp.length ? kp[kp.length - 1].season : null;
+  const buSezon = kp.filter(k => k.season === sezon), enYuksek = buSezon.length ? Math.max(...buSezon.map(k => k.week)) : 0;
+  const var_ = new Map(buSezon.map(k => [k.week, k]));
+  let satirlar = "", eksik = 0;
+  for (let w = enYuksek; w >= 1; w--) {
+    const k = var_.get(w);
+    if (!k) { eksik++; satirlar += `<tr class="eksik"><td>${w}</td><td colspan="5">kayıt yok</td></tr>`; continue; }
+    const m = k.coupon_matches || [];
+    const f = (n) => n === 15 ? n : `<span class="kismi">${n}</span>`;
+    satirlar += `<tr><td>${w}</td><td>${esc(k.status)}</td><td>${f(m.filter(x => x.result).length)}</td><td>${f(m.filter(x => x.crowd_1 != null).length)}</td><td>${m.filter(x => (x.odds_snapshots || []).length).length}</td><td>${m.filter(x => (x.predictions || []).length).length}</td></tr>`;
+  }
+  const {data: kosu, error: e2} = await sb.from("source_runs").select("source,ran_at,ok,detail").order("ran_at", {ascending:false}).limit(150);
+  if (e2) throw e2;
+  const sonKosu = {}; kosu.forEach(r => { if (!sonKosu[r.source]) sonKosu[r.source] = r; });
+  const kosuSatir = Object.values(sonKosu).map(r => `<tr><td>${esc(r.source)}</td><td>${r.ok ? '<span class="ok">✓</span>' : '<span class="no">✗</span>'}</td><td>${zaman(r.ran_at)}</td></tr>${r.ok ? "" : `<tr><td colspan="3" class="no" style="text-align:left">${esc((r.detail || "").slice(0, 160))}</td></tr>`}`).join("");
+
+  ic.innerHTML = `<div class="kart"><h2>Hafta kapsamı (${esc(sezon || "—")})</h2><p class="sil">Her sütun 15 maç üzerinden. ${eksik ? `<b class="no">${eksik} hafta hiç kayıtlı değil.</b>` : "Eksik hafta yok."} Oran ve tahmin eski haftalarda boş olabilir.</p>
+    <div class="scroll"><table><tr><th>Hafta</th><th>Durum</th><th>Sonuç</th><th>Halk</th><th>Oran</th><th>Tahmin</th></tr>${satirlar}</table></div></div>
+    <div class="kart"><h2>Veri işleri (son çalışma)</h2><div class="scroll"><table><tr><th>İş</th><th>Durum</th><th>Zaman</th></tr>${kosuSatir || '<tr><td colspan="3">kayıt yok</td></tr>'}</table></div></div>
+    <div class="kart"><h2>Yedek</h2><p class="sil">Supabase ücretsiz planda otomatik yedek yok. Tüm kupon, tahmin ve oran verisini JSON olarak indirir.</p><button class="btn" id="yedek">Yedeği indir</button><div id="ym"></div></div>`;
+  document.getElementById("yedek").onclick = async () => {
+    const ym = document.getElementById("ym"); ym.textContent = "Hazırlanıyor…";
+    const {data, error} = await sb.from("coupons").select("*, coupon_matches(*, predictions(*), odds_snapshots(*))").order("week");
+    if (error) { ym.innerHTML = hata(error); return; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type: "application/json"}));
+    a.download = "spor-toto-yedek-" + new Date().toISOString().slice(0, 10) + ".json"; a.click();
+    ym.textContent = "İndirildi.";
+  };
+}
+baslat();
+</script>
+</body>
+</html>
