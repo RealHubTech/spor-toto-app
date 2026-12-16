@@ -86,6 +86,8 @@ body{font-variant-numeric:tabular-nums}
 .bilet{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}.bs{text-align:center}.bs small{display:block;color:#7a858f;font-size:11px}
 .cp{display:inline-block;min-width:38px;padding:4px 6px;border-radius:8px;font-weight:700;color:#fff}.c1{background:var(--ev)}.cX{background:var(--ber)}.c2{background:var(--dep)}.cx{background:#fff;color:var(--yazi);border:2px solid var(--altin)}
 tr.dg td{background:#e6f6ec}tr.yn td{background:#fde7e4}
+td.uy{background:#e6f6ec}td.ay{background:#fff1d6}td.bt{background:#e8f0f7}td.dg{background:#c9efd7}td.yn{background:#fbd5d0}
+.kk td,.kk th{padding:5px 3px;min-width:34px}.ozt td{font-weight:600;background:#f3f5f7}
 </style>
 </head>
 <body>
@@ -306,16 +308,44 @@ async function maclarGoster() {
 }
 
 const biletHtml = c => `<div class="bilet">${c.map((p, i) => `<div class="bs"><small>${i + 1}</small><span class="cp ${p.length > 1 ? "cx" : "c" + p}">${esc(p)}</span></div>`).join("")}</div>`;
+function kaynakKarsilastir(S, taslak) {
+  const kaynaklar = [...new Set(S.flatMap(s => s.g.filter(x => x.pick && x.status !== "reddedildi").map(x => x.source_name)))].slice(0, 6);
+  if (!kaynaklar.length) return '<div class="kart"><h2>Kaynak karşılaştırması</h2><p class="sil">Bu hafta için dış tahmin yok. Girdi sekmesinden bir kaynağın kuponunu ekleyince burada yan yana görünür.</p></div>';
+  const al = (s, k) => { const x = s.g.filter(y => y.source_name === k && y.pick && y.status !== "reddedildi").pop(); return x ? x.pick : null; };
+  const bot = taslak.pick_safe, butce = taslak.butce && taslak.butce.kol ? taslak.butce.picks : null, uyum = kaynaklar.map(() => [0, 0]);
+  const hucre = (p, m, ref, botMu) => !p || p === "?" ? '<td class="mut">—</td>' : `<td class="${m.result ? (p.includes(m.result) ? "dg" : "yn") : botMu ? "bt" : (ref && ref !== "?" && p.includes(ref) ? "uy" : "ay")}"><b>${esc(p)}</b></td>`;
+  const satirlar = S.map((s, i) => {
+    const m = s.m, pk = kaynaklar.map(k => al(s, k)), oylar = [bot[i], ...pk].filter(p => p && p !== "?"), v = [0, 0, 0];
+    oylar.forEach(p => [...p].forEach(c => v[IDX[c]] += 1 / p.length));
+    const top = sirala(v)[0], uyan = oylar.filter(p => p.includes(AD[top])).length;
+    pk.forEach((p, j) => { if (p && bot[i] !== "?") { uyum[j][1]++; if (p.includes(bot[i])) uyum[j][0]++; } });
+    return `<tr><td>${m.match_no}</td><td style="text-align:left;font-size:12px">${esc(kisa(m.home).slice(0, 11))}<br>${esc(kisa(m.away).slice(0, 11))}</td>${hucre(bot[i], m, null, true)}${butce ? hucre(butce[i], m, null, true) : ""}${pk.map(p => hucre(p, m, bot[i], false)).join("")}<td>${oylar.length ? `<b>${AD[top]}</b><br><small class="mut">${uyan}/${oylar.length}</small>` : "—"}</td></tr>`;
+  }).join("");
+  return `<div class="kart"><h2>Kaynak karşılaştırması</h2><p class="sil">Bot ve dış kaynakların kuponları yan yana. Yeşil: botla aynı yönde, turuncu: botla ayrışıyor. Maç bitince yeşil doğru, kırmızı yanlış. Oy: ortak görüşe katılan sayısı.</p>
+    <div class="scroll"><table class="kk"><tr><th>#</th><th>Maç</th><th>Bot</th>${butce ? "<th>Bütçe</th>" : ""}${kaynaklar.map(k => `<th>${esc(k.slice(0, 10))}</th>`).join("")}<th>Oy</th></tr>${satirlar}
+    <tr class="ozt"><td colspan="2">Botla uyum</td><td></td>${butce ? "<td></td>" : ""}${uyum.map(([a, b]) => `<td>${b ? a + "/" + b : "—"}</td>`).join("")}<td></td></tr></table></div></div>`;
+}
+function guvenKarti(sc, kn) {
+  const botY = kn.n ? Math.round(kn.bh / kn.n * 100) : null, halkY = kn.n ? Math.round(kn.ch / kn.n * 100) : null;
+  const deger = x => x.picks < 30 ? "az veri" : Number(x.avg_width) > 1.15 ? "çiftli, doğrudan kıyaslanmaz" : halkY == null ? "—" : x.hit_pct >= halkY + 3 ? "halkın üstünde" : x.hit_pct <= halkY - 3 ? "halkın altında" : "halk düzeyinde";
+  const ref = (ad, h) => `<tr class="ozt"><td>${ad}</td><td>${kn.n}</td><td>${h}</td><td>${kn.n ? Math.round(h / kn.n * 100) : "—"}</td><td>1.00</td><td>${kn.hafta}</td><td>referans</td></tr>`;
+  return `<div class="kart"><h2>Kaynak güvenilirliği</h2><p class="sil">Maç başlamadan girilip sonuçlanan tahminlerin geçmiş başarısı. Güvenmek için en az 30 tahmin ve birkaç hafta gerekir. Çiftli tahminlerde isabet kolay şişer, ort. genişlik 1,00'a yakınsa tek sonuç demektir.</p>
+    <div class="scroll"><table><tr><th>Kaynak</th><th>Tahmin</th><th>İsabet</th><th>%</th><th>Ort. gen.</th><th>Hafta</th><th>Durum</th></tr>
+    ${sc.map(x => `<tr><td>${esc(x.source_name)}</td><td>${x.picks}</td><td>${x.hits}</td><td>${x.hit_pct ?? "—"}</td><td>${x.avg_width ?? "—"}</td><td>${x.weeks}</td><td>${deger(x)}</td></tr>`).join("") || '<tr><td colspan="7" class="mut">Henüz sonuçlanan kaynak tahmini yok.</td></tr>'}
+    ${kn.n ? ref("Bot (tek sonuç)", kn.bh) + ref("Halk favorisi", kn.ch) : ""}</table></div><p class="mut2">Geçmiş başarı, gelecek haftanın garantisi değildir.</p></div>`;
+}
+
 async function kuponSekmesi() {
   const ic = document.getElementById("icerik"), V = await yukle();
   if (!V) { ic.innerHTML = '<div class="kart">Henüz kupon yok.</div>'; return; }
+  const sc = await sb.from("source_scorecard").select("*"); if (sc.error) throw sc.error;
   const {S, kn} = V, taslak = durum.taslak && durum.taslak.id === durum.kuponId ? durum.taslak : null, fiyat = Number(durum.fiyat) || 0;
   const tekler = taslak ? SUTUNLAR.map(([a, ad]) => { const c = taslak[a], n = c.reduce((x, p) => x * p.length, 1), kap = c.reduce((t, p, i) => t + (S[i].q ? [...p].reduce((u, ch) => u + S[i].q[IDX[ch]], 0) : 0), 0);
     return `<div class="kart"><div class="s"><h2>${ad}</h2><span class="sil">${n} kolon · ${n * fiyat} TL</span></div>${biletHtml(c)}<div class="sil">Beklenen kapsama ${kap.toFixed(1)}/15</div></div>`; }).join("") : "";
   ic.innerHTML = `${haftaSecici(V)}<div class="kart"><h2>Bütçene göre kupon üret</h2><p class="sil">Bot, piyasa, halk ve dış girdilerden en uygun çiftleme ve üçlemeleri seçer.</p>
     <label class="mut">Bütçe (TL)<input id="bt" type="number" min="0" value="${durum.butce}"></label><label class="mut">Kolon fiyatı, TL (varsayım)<input id="fy" type="number" min="0" value="${durum.fiyat}"></label>
     <button class="btn uret" id="uret">Kupon üret</button></div>
-    ${taslak ? `<div class="kart">${butcePanel(taslak, kn)}</div>${tekler}<button class="btn" id="kop">Kopyala</button><p class="mut2">Taslaktır: kilitli tahmin değildir, kayda geçmez. Kazanç garantisi yoktur.</p>` : ""}`;
+    ${taslak ? `<div class="kart">${butcePanel(taslak, kn)}</div>${tekler}${kaynakKarsilastir(S, taslak)}<button class="btn" id="kop">Kopyala</button><p class="mut2">Taslaktır: kilitli tahmin değildir, kayda geçmez. Kazanç garantisi yoktur.</p>` : ""}${guvenKarti(sc.data || [], kn)}`;
   haftaBagla();
   document.getElementById("fy").onchange = e => { durum.fiyat = e.target.value; ana(); };
   document.getElementById("uret").onclick = () => {
@@ -384,15 +414,16 @@ function butceKupon(S, cap) {
   return {kol: kolSay(), picks: sec.map(a => a.length ? a.slice().sort().map(k => AD[k]).join("") : "?"), p12: ge(d, 12), p13: ge(d, 13), kap: sec.reduce((t, _, i) => t + cov(i), 0)};
 }
 function kanit(rows) {
-  const goruldu = new Set(), hafta = new Set(); let n = 0, bb = 0, bc = 0;
+  const goruldu = new Set(), hafta = new Set(); let n = 0, bb = 0, bc = 0, bh = 0, ch = 0;
   rows.forEach(r => {
     const m = r.coupon_matches; if (!m || !m.result || m.crowd_1 == null || goruldu.has(r.coupon_match_id)) return;
     goruldu.add(r.coupon_match_id); hafta.add(m.coupon_id); n++;
     const y = IDX[m.result], pb = [+r.p1, +r.px, +r.p2], pc = [m.crowd_1, m.crowd_x, m.crowd_2].map(v => v / 100);
+    if (sirala(pb)[0] === y) bh++; if (sirala(pc)[0] === y) ch++;
     for (let k = 0; k < 3; k++) { const o = k === y ? 1 : 0; bb += (pb[k] - o) ** 2; bc += (pc[k] - o) ** 2; }
   });
   const bot = n ? bb / n : null, halk = n ? bc / n : null;
-  return {n, hafta: hafta.size, bot, halk, kapi: hafta.size >= 4 && n >= 45 && bot < halk};
+  return {n, bh, ch, hafta: hafta.size, bot, halk, kapi: hafta.size >= 4 && n >= 45 && bot < halk};
 }
 function butcePanel(t, kn) {
   const b = t.butce; if (!b) return "";
