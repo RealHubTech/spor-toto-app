@@ -88,7 +88,7 @@ body{font-variant-numeric:tabular-nums}
 tr.dg td{background:#e6f6ec}tr.yn td{background:#fde7e4}
 td.uy{background:#e6f6ec}td.ay{background:#fff1d6}td.bt{background:#e8f0f7}td.dg{background:#c9efd7}td.yn{background:#fbd5d0}
 .kk td,.kk th{padding:5px 3px;min-width:34px}.ozt td{font-weight:600;background:#f3f5f7}
-</style>
+.mc2{text-align:left;font-size:12px;white-space:nowrap;min-width:110px}.kk th small{font-weight:400;color:#7a858f}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -220,7 +220,8 @@ function spark(liste, k) {
 const skorAyir = s => { const x = /^(\d+)\s*-\s*(\d+)$/.exec(s || ""); return x ? [+x[1], +x[2]] : null; };
 const durumu = m => { if (m.result) return "biten"; const t = m.kickoff ? new Date(m.kickoff).getTime() : null; return t && Date.now() >= t && Date.now() < t + 135 * 60000 ? "canli" : "yaklasan"; };
 const saatStr = t => t ? new Date(t).toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"}) : "—";
-const kisa = n => n.length > 15 ? n.slice(0, 14) + "…" : n;
+const temiz = n => n.replace(/^(ikas|rams|natura dünyası|tümosan|corendon|çaykur|arca|torku|bitexen)\s+/i, "").replace(/\s+(fk|sportif faaliyetler)$/i, "");
+const kisa = n => { const t = temiz(n); return t.length > 15 ? t.slice(0, 14) + "…" : t; };
 
 async function yukle() {
   const {data: kuponlar, error} = await sb.from("coupons").select("id,season,week,status").order("season", {ascending: false}).order("week", {ascending: false}).limit(60);
@@ -308,22 +309,27 @@ async function maclarGoster() {
 }
 
 const biletHtml = c => `<div class="bilet">${c.map((p, i) => `<div class="bs"><small>${i + 1}</small><span class="cp ${p.length > 1 ? "cx" : "c" + p}">${esc(p)}</span></div>`).join("")}</div>`;
+const KAYNAKLAR = ["Grok", "Gemini"];
 function kaynakKarsilastir(S, taslak) {
-  const kaynaklar = [...new Set(S.flatMap(s => s.g.filter(x => x.pick && x.status !== "reddedildi").map(x => x.source_name)))].slice(0, 6);
-  if (!kaynaklar.length) return '<div class="kart"><h2>Kaynak karşılaştırması</h2><p class="sil">Bu hafta için dış tahmin yok. Girdi sekmesinden bir kaynağın kuponunu ekleyince burada yan yana görünür.</p></div>';
-  const al = (s, k) => { const x = s.g.filter(y => y.source_name === k && y.pick && y.status !== "reddedildi").pop(); return x ? x.pick : null; };
-  const bot = taslak.pick_safe, butce = taslak.butce && taslak.butce.kol ? taslak.butce.picks : null, uyum = kaynaklar.map(() => [0, 0]);
-  const hucre = (p, m, ref, botMu) => !p || p === "?" ? '<td class="mut">—</td>' : `<td class="${m.result ? (p.includes(m.result) ? "dg" : "yn") : botMu ? "bt" : (ref && ref !== "?" && p.includes(ref) ? "uy" : "ay")}"><b>${esc(p)}</b></td>`;
+  const al = (s, ad) => { const x = s.g.filter(y => y.pick && y.status !== "reddedildi" && String(y.source_name).toLowerCase().includes(ad.toLowerCase())).pop(); return x ? x.pick : null; };
+  const b = taslak.butce, botKol = b && b.kol ? b.kol : 1, bot = b && b.kol ? b.picks : taslak.pick_safe, oyBot = taslak.pick_safe;
+  const kesisir = (p, r) => !!p && !!r && r !== "?" && [...p].some(c => r.includes(c));
+  const kolSay = pk => pk.reduce((x, p) => x * (p ? p.length : 1), 1);
+  const cols = KAYNAKLAR.map(ad => ({ad, pk: S.map(s => al(s, ad))}));
+  const uyum = cols.map(() => [0, 0]);
+  const hucre = (p, m, ref, botMu) => !p || p === "?" ? '<td class="mut">—</td>' : `<td class="${m.result ? (p.includes(m.result) ? "dg" : "yn") : botMu ? "bt" : (kesisir(p, ref) ? "uy" : "ay")}"><b>${esc(p)}</b></td>`;
   const satirlar = S.map((s, i) => {
-    const m = s.m, pk = kaynaklar.map(k => al(s, k)), oylar = [bot[i], ...pk].filter(p => p && p !== "?"), v = [0, 0, 0];
+    const m = s.m, oylar = [oyBot[i], ...cols.map(c => c.pk[i])].filter(p => p && p !== "?"), v = [0, 0, 0];
     oylar.forEach(p => [...p].forEach(c => v[IDX[c]] += 1 / p.length));
     const top = sirala(v)[0], uyan = oylar.filter(p => p.includes(AD[top])).length;
-    pk.forEach((p, j) => { if (p && bot[i] !== "?") { uyum[j][1]++; if (p.includes(bot[i])) uyum[j][0]++; } });
-    return `<tr><td>${m.match_no}</td><td style="text-align:left;font-size:12px">${esc(kisa(m.home).slice(0, 11))}<br>${esc(kisa(m.away).slice(0, 11))}</td>${hucre(bot[i], m, null, true)}${butce ? hucre(butce[i], m, null, true) : ""}${pk.map(p => hucre(p, m, bot[i], false)).join("")}<td>${oylar.length ? `<b>${AD[top]}</b><br><small class="mut">${uyan}/${oylar.length}</small>` : "—"}</td></tr>`;
+    cols.forEach((c, j) => { if (c.pk[i] && bot[i] !== "?") { uyum[j][1]++; if (kesisir(c.pk[i], bot[i])) uyum[j][0]++; } });
+    return `<tr><td>${m.match_no}</td><td class="mc2">${esc(kisa(m.home))}<br>${esc(kisa(m.away))}</td>${hucre(bot[i], m, null, true)}${cols.map(c => hucre(c.pk[i], m, bot[i], false)).join("")}<td>${oylar.length ? `<b>${AD[top]}</b><br><small class="mut">${uyan}/${oylar.length}</small>` : "—"}</td></tr>`;
   }).join("");
-  return `<div class="kart"><h2>Kaynak karşılaştırması</h2><p class="sil">Bot ve dış kaynakların kuponları yan yana. Yeşil: botla aynı yönde, turuncu: botla ayrışıyor. Maç bitince yeşil doğru, kırmızı yanlış. Oy: ortak görüşe katılan sayısı.</p>
-    <div class="scroll"><table class="kk"><tr><th>#</th><th>Maç</th><th>Bot</th>${butce ? "<th>Bütçe</th>" : ""}${kaynaklar.map(k => `<th>${esc(k.slice(0, 10))}</th>`).join("")}<th>Oy</th></tr>${satirlar}
-    <tr class="ozt"><td colspan="2">Botla uyum</td><td></td>${butce ? "<td></td>" : ""}${uyum.map(([a, b]) => `<td>${b ? a + "/" + b : "—"}</td>`).join("")}<td></td></tr></table></div></div>`;
+  const bos = cols.every(c => c.pk.every(p => !p));
+  const bas = (ad, pk) => `<th>${ad}<br><small>${kolSay(pk)} kolon${pk.some(p => !p) && pk.some(p => p) ? " · " + pk.filter(p => !p).length + " boş" : ""}</small></th>`;
+  return `<div class="kart"><h2>Kaynak karşılaştırması</h2><p class="sil">Sol sütunda botun ürettiği kupon, yanında Grok ve Gemini. Yeşil: botla aynı yönde, turuncu: ayrışıyor. Maç bitince yeşil doğru, kırmızı yanlış. Oy: botun ana seçimi ile kaynakların ortak görüşü.${bos ? " Grok ve Gemini tahminlerini Girdi sekmesinden ekleyince burada görünür." : ""}</p>
+    <div class="scroll"><table class="kk"><tr><th>#</th><th>Maç</th><th>Bot<br><small>${botKol} kolon</small></th>${cols.map(c => bas(c.ad, c.pk)).join("")}<th>Oy</th></tr>${satirlar}
+    <tr class="ozt"><td colspan="2">Botla uyum</td><td></td>${uyum.map(([a, n]) => `<td>${n ? a + "/" + n : "—"}</td>`).join("")}<td></td></tr></table></div></div>`;
 }
 function guvenKarti(sc, kn) {
   const botY = kn.n ? Math.round(kn.bh / kn.n * 100) : null, halkY = kn.n ? Math.round(kn.ch / kn.n * 100) : null;
@@ -444,7 +450,7 @@ async function girdiGoster() {
     sb.from("source_scorecard").select("*").order("picks", {ascending: false})]);
   [a, b, c].forEach(r => { if (r.error) throw r.error; });
   ic.innerHTML = `<div class="kart"><h2>Dış tahmin ekle · ${k.week}. hafta</h2><p class="sil">Bir kaynağın tüm tahminlerini tek seferde gir. Boş bıraktıkların kaydedilmez. Oynanmış maçlar kilitli.</p>
-    <input id="g_ad" placeholder="Kaynak (ChatGPT, Forebet, X hesabı…)"><select id="g_tip">${TIPLER.map(([x, n]) => `<option value="${x}">${n}</option>`).join("")}</select>
+    <input id="g_ad" list="kaynaklar" autocomplete="off" placeholder="Kaynak (Grok, Gemini…)"><datalist id="kaynaklar"><option value="Grok"><option value="Gemini"><option value="ChatGPT"><option value="Forebet"></datalist><select id="g_tip">${TIPLER.map(([x, n]) => `<option value="${x}">${n}</option>`).join("")}</select>
     <select id="g_guv">${[1,2,3,4,5].map(n => `<option value="${n}" ${n === 3 ? "selected" : ""}>Güven ${n}/5</option>`).join("")}</select>
     ${a.data.map(m => `<div class="r"><b style="width:24px">${m.match_no}</b><span style="flex:1;font-size:13px">${esc(m.home)} – ${esc(m.away)}</span><select class="gp" data-no="${m.match_no}" style="width:84px;margin:0" ${m.result ? "disabled" : ""}><option value="">—</option>${["1","X","2","1X","X2","12"].map(x => `<option>${x}</option>`).join("")}</select></div>`).join("")}
     <input id="g_not" placeholder="Not veya bağlantı (isteğe bağlı)" style="margin-top:8px"><button class="btn" id="g_kaydet">Kaydet</button><div class="gm" id="g_m"></div></div>
