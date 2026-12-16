@@ -175,6 +175,7 @@ async function kuponGoster() {
     return {m, b, g, q: b.p ? duzelt(b.p, g) : null, c: m.crowd_1 != null ? [m.crowd_1/100, m.crowd_x/100, m.crowd_2/100] : null};
   });
   const taslak = durum.taslak && durum.taslak.id === durum.kuponId ? durum.taslak : null;
+const gecmis = r3.data.filter(x => x.coupons).sort((x, y) => (y.coupons.season + String(y.coupons.week).padStart(3, "0")).localeCompare(x.coupons.season + String(x.coupons.week).padStart(3, "0")));
   let dogru = 0, say = 0, tahminli = 0;
 
   const satirlar = S.map((s, i) => {
@@ -199,7 +200,6 @@ async function kuponGoster() {
   }).join("");
 
   const fiyat = Number(durum.fiyat) || 0, kn = kanit(r4.data);
-  const gecmis = r3.data.filter(x => x.coupons).sort((x, y) => (y.coupons.season + String(y.coupons.week).padStart(3, "0")).localeCompare(x.coupons.season + String(x.coupons.week).padStart(3, "0")));
   const panel = taslak ? `<div class="kart"><h2>Kupon taslağı</h2><p class="sil">Bot, piyasa, halk ve dış girdilerden üretildi (girdi etkisi en fazla 5 puan). Kilitli tahmin değildir, kayda geçmez. Kazanç garantisi yoktur.</p>
     ${SUTUNLAR.map(([a, ad]) => { const c = taslak[a], n = c.reduce((x, p) => x * p.length, 1), kap = c.reduce((t, p, i) => t + (S[i].q ? [...p].reduce((u, ch) => u + S[i].q[IDX[ch]], 0) : 0), 0);
       return `<div class="tk"><b>${ad}</b> <span class="mut">${n} kolon · ${n * fiyat} TL · beklenen kapsama ${kap.toFixed(1)}/15</span><div class="tp">${c.map((p, i) => `${i + 1}:${esc(p)}`).join("  ")}</div></div>`; }).join("")}
