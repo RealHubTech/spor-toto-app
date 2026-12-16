@@ -53,7 +53,40 @@ body{font-variant-numeric:tabular-nums}
 .gi{font-size:13px;margin:4px 0}.sl{border:0;background:none;color:#b3261e;cursor:pointer;text-decoration:underline}
 .gf{margin-top:10px;border-top:1px solid #e1e5e9;padding-top:8px}.gm{color:#b3261e;font-size:13px}
 .tk{margin:8px 0}.tp{font:13px ui-monospace,Consolas,monospace;word-spacing:2px;margin-top:2px}
-.oner{background:#fff7e0;border-left:4px solid var(--altin);padding:8px;margin-top:6px;font-size:13px}</style>
+.oner{background:#fff7e0;border-left:4px solid var(--altin);padding:8px;margin-top:6px;font-size:13px}body{background:linear-gradient(180deg,#00497e 0%,#002a4a 100%) fixed;min-height:100vh}
+#app{max-width:560px;padding-bottom:84px}
+.logo{margin:0;font-size:18px;letter-spacing:.2px}
+.btn.kucuk{padding:6px 12px;font-size:13px}.sut{margin:2px 0 6px}
+.ticker{overflow:hidden;background:#001d34;border-radius:10px;margin:8px 0;padding:8px 0;border:1px solid #ffffff1f}
+.band{display:flex;width:max-content;animation:kay 45s linear infinite}.ticker:hover .band,.ticker:focus-within .band{animation-play-state:paused}
+@keyframes kay{to{transform:translateX(-50%)}}
+.ti{padding:0 18px;font-size:13px;white-space:nowrap;color:#cfe0ee;border-right:1px solid #ffffff22}.ti b{color:#fff;margin:0 4px;font-variant-numeric:tabular-nums}
+.ti.canli{color:#fff}.ti.yaklasan b{color:var(--altin)}.nokta{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-right:6px;animation:atar 1.2s infinite}
+@keyframes atar{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.band{animation:none}.ticker{overflow-x:auto}.nokta,.toast{animation:none}}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.tile{background:#ffffff14;border:1px solid #ffffff1f;border-radius:12px;padding:9px 10px}.tile small{color:#b8cfe0;font-size:12px;display:block}.tile b{font-size:21px;display:block}
+.ilr{height:5px;background:#ffffff26;border-radius:3px;margin-top:5px}.ilr i{display:block;height:100%;background:var(--altin);border-radius:3px}
+.chips{display:flex;gap:6px;align-items:center;margin:8px 0;overflow-x:auto}.bos{flex:1}
+.chip{background:#ffffff14;color:#fff;border:1px solid #ffffff2e;border-radius:999px;padding:7px 12px;font-weight:600;cursor:pointer;white-space:nowrap}.chip small{opacity:.75}
+.chip.ak{background:var(--altin);color:var(--yazi);border-color:var(--altin)}.chip:focus-visible{outline:3px solid #fff}
+.mc{background:#ffffff12;border:1px solid #ffffff1f;border-radius:14px;margin:8px 0;color:#fff;overflow:hidden}
+.mc>summary{display:grid;grid-template-columns:62px 1fr 92px;gap:10px;align-items:center;padding:11px 12px;list-style:none;cursor:pointer;color:#fff;margin:0}.mc>summary::-webkit-details-marker{display:none}
+.mc.canli{box-shadow:inset 4px 0 0 #ef4444}.mc.dg{box-shadow:inset 4px 0 0 #22c55e}.mc.yn{box-shadow:inset 4px 0 0 #f87171}
+.zam{text-align:center}.zam small{display:block;color:#b8cfe0;font-size:11px}.saat{font-weight:700;font-size:15px}
+.rz{display:inline-block;background:#ffffff26;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:700}.rz.canli{background:#dc2626;animation:atar 1.2s infinite}
+.tm{display:flex;justify-content:space-between;gap:8px;line-height:1.55}.tm span{font-weight:600;font-size:14px}.tm b{font-size:16px;min-width:14px;text-align:right}
+.tp2{text-align:right}.tp2 small{display:block;color:#cfe0ee;font:12px ui-monospace,Consolas,monospace}.tp2 i{font-style:normal}
+.mc .det{border-radius:0}.gerekce{background:#eef5fb;border-radius:8px;padding:8px;margin:6px 0;font-size:13px}
+.mc .ok{color:#4ade80}.mc .no{color:#f87171}
+.alt{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;background:#001d34f2;border-top:1px solid #ffffff26;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+.alt button{flex:1;max-width:130px;background:none;border:0;color:#b8cfe0;font-size:12px;padding:6px 4px;border-radius:10px;cursor:pointer}.alt button span{display:block;font-size:20px}.alt button.ak{color:var(--altin);background:#ffffff14}
+.toast{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:20;background:#16a34a;color:#fff;border-radius:14px;padding:12px 18px;box-shadow:0 8px 30px #0008;display:flex;flex-direction:column;min-width:260px;text-align:center;cursor:pointer;animation:gir .4s ease}.toast b{font-size:18px}
+@keyframes gir{from{transform:translate(-50%,-30px);opacity:0}}
+.bilet{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}.bs{text-align:center}.bs small{display:block;color:#7a858f;font-size:11px}
+.cp{display:inline-block;min-width:38px;padding:4px 6px;border-radius:8px;font-weight:700;color:#fff}.c1{background:var(--ev)}.cX{background:var(--ber)}.c2{background:var(--dep)}.cx{background:#fff;color:var(--yazi);border:2px solid var(--altin)}
+tr.dg td{background:#e6f6ec}tr.yn td{background:#fde7e4}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -62,7 +95,7 @@ body{font-variant-numeric:tabular-nums}
 const SB_URL = "https://yqfyphxtwgcafykmpdph.supabase.co";
 const SUTUNLAR = [["pick_safe","Güvenli"],["pick_balanced","Dengeli"],["pick_aggressive","Agresif"]];
 const app = document.getElementById("app");
-let sb, durum = {sekme:"kupon", sutun:"pick_safe", kuponId:null, fiyat:10, butce:100, taslak:null};
+let sb, durum = {sekme:"mac", filtre:"tumu", gorunum:"kart", ses:false, skorlar:null, sutun:"pick_safe", kuponId:null, fiyat:10, butce:100, taslak:null};
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pct = p => p == null ? null : Math.round(Number(p) * 100);
@@ -101,14 +134,38 @@ function girisEkrani(mesaj) {
 }
 
 function ana() {
-  app.innerHTML = `<div class="ust"><div class="sekme">
-    <button class="btn ${durum.sekme==="kupon"?"sec":""}" data-s="kupon">Kupon</button>
-    <button class="btn ${durum.sekme==="girdi"?"sec":""}" data-s="girdi">Girdi</button>
-    <button class="btn ${durum.sekme==="kontrol"?"sec":""}" data-s="kontrol">Kontrol</button></div>
-    <button class="btn ikinci" id="cikis">Çıkış</button></div><div id="icerik">Yükleniyor…</div>`;
+  app.innerHTML = `<div class="ust"><h1 class="logo">⚽ Spor Toto Bot</h1><div class="sekme">
+    <button class="btn ikinci" id="ses" aria-label="Uyarı sesi" aria-pressed="${durum.ses}">${durum.ses ? "🔔" : "🔕"}</button><button class="btn ikinci" id="cikis">Çıkış</button></div></div>
+    <div id="icerik">Yükleniyor…</div>
+    <nav class="alt">${[["mac","⚽","Maçlar"],["kupon","🎫","Kupon"],["girdi","✍️","Girdi"],["kontrol","🛠️","Kontrol"]].map(([k, e, a]) => `<button data-s="${k}" class="${durum.sekme === k ? "ak" : ""}"><span>${e}</span>${a}</button>`).join("")}</nav>`;
   app.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { durum.sekme = b.dataset.s; ana(); });
   document.getElementById("cikis").onclick = async () => { await sb.auth.signOut(); girisEkrani(); };
-  ({kupon: kuponGoster, girdi: girdiGoster, kontrol: kontrolGoster})[durum.sekme]().catch(e => document.getElementById("icerik").innerHTML = hata(e));
+  document.getElementById("ses").onclick = () => { durum.ses = !durum.ses; if (durum.ses) bip(); ana(); };
+  ({mac: maclarGoster, kupon: kuponSekmesi, girdi: girdiGoster, kontrol: kontrolGoster})[durum.sekme]().catch(e => document.getElementById("icerik").innerHTML = hata(e));
+  anketBaslat();
+}
+function bip() { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value = 880; g.gain.value = 0.08; o.start(); o.stop(c.currentTime + 0.25); } catch (e) {} }
+function uyar(bas, alt) {
+  const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "alert");
+  t.innerHTML = `<b>${esc(bas)}</b><span>${esc(alt)}</span>`; t.onclick = () => t.remove(); document.body.appendChild(t);
+  if (durum.ses) bip(); if (navigator.vibrate) navigator.vibrate([180, 80, 180]); setTimeout(() => t.remove(), 9000);
+}
+function anketBaslat() {   // 45 sn'de bir skor değişimine bakar; gol, maç sonu için uyarı verir
+  if (window._anket) return;
+  window._anket = setInterval(async () => {
+    if (document.hidden || !durum.kuponId || !durum.skorlar) return;
+    const {data, error} = await sb.from("coupon_matches").select("id,home,away,score,result").eq("coupon_id", durum.kuponId);
+    if (error || !data) return; let degisti = false;
+    data.forEach(m => {
+      const o = durum.skorlar[m.id]; if (!o) return;
+      const a = skorAyir(o.s), b = skorAyir(m.score);
+      if (m.result && !o.r) { uyar("Maç bitti", `${m.home} ${m.score || ""} ${m.away}`); degisti = true; }
+      else if (b && b[0] + b[1] > (a ? a[0] + a[1] : 0)) { uyar("⚽ GOL!", `${m.home} ${m.score} ${m.away}`); degisti = true; }
+      else if (m.score !== o.s) degisti = true;
+      durum.skorlar[m.id] = {s: m.score, r: m.result};
+    });
+    if (degisti && durum.sekme === "mac") ana();
+  }, 45000);
 }
 
 const IDX = {"1":0, "X":1, "2":2}, AD = ["1","X","2"];
@@ -158,71 +215,87 @@ function spark(liste, k) {
   return `<svg width="56" height="18" viewBox="0 0 56 18" aria-hidden="true"><polyline fill="none" stroke="${s[s.length-1] >= s[0] ? "#22c55e" : "#ef4444"}" stroke-width="1.7" points="${pts}"/></svg>`;
 }
 
-async function kuponGoster() {
-  const ic = document.getElementById("icerik");
-  const {data: kuponlar, error} = await sb.from("coupons").select("id,season,week,status").order("season", {ascending:false}).order("week", {ascending:false}).limit(60);
-  if (error) throw error;
-  if (!kuponlar.length) { ic.innerHTML = '<div class="kart">Henüz kupon yok. Actions\'ta "Kupon topla" işini çalıştır.</div>'; return; }
+const skorAyir = s => { const x = /^(\d+)\s*-\s*(\d+)$/.exec(s || ""); return x ? [+x[1], +x[2]] : null; };
+const durumu = m => { if (m.result) return "biten"; const t = m.kickoff ? new Date(m.kickoff).getTime() : null; return t && Date.now() >= t && Date.now() < t + 135 * 60000 ? "canli" : "yaklasan"; };
+const saatStr = t => t ? new Date(t).toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"}) : "—";
+const kisa = n => n.length > 15 ? n.slice(0, 14) + "…" : n;
+
+async function yukle() {
+  const {data: kuponlar, error} = await sb.from("coupons").select("id,season,week,status").order("season", {ascending: false}).order("week", {ascending: false}).limit(60);
+  if (error) throw error; if (!kuponlar.length) return null;
   if (!kuponlar.find(k => k.id === durum.kuponId)) durum.kuponId = kuponlar[0].id;
   const [r1, r2, r3, r4] = await Promise.all([
     sb.from("coupon_matches").select("*, predictions(*), odds_snapshots(*)").eq("coupon_id", durum.kuponId).order("match_no"),
     sb.from("external_inputs").select("*").eq("coupon_id", durum.kuponId).order("created_at"),
     sb.from("coupon_matches").select("home,away,score,coupons(week,season)").not("result", "is", null).limit(1500),
     sb.from("predictions").select("coupon_match_id,p1,px,p2,coupon_matches(result,crowd_1,crowd_x,crowd_2,coupon_id)").limit(3000)]);
-  if (r1.error) throw r1.error; if (r2.error) throw r2.error; if (r3.error) throw r3.error; if (r4.error) throw r4.error;
-  const S = r1.data.map(m => {
-    const b = temel(m), g = r2.data.filter(x => x.match_no === m.match_no);
-    return {m, b, g, q: b.p ? duzelt(b.p, g) : null, c: m.crowd_1 != null ? [m.crowd_1/100, m.crowd_x/100, m.crowd_2/100] : null};
-  });
-  const taslak = durum.taslak && durum.taslak.id === durum.kuponId ? durum.taslak : null;
-const gecmis = r3.data.filter(x => x.coupons).sort((x, y) => (y.coupons.season + String(y.coupons.week).padStart(3, "0")).localeCompare(x.coupons.season + String(x.coupons.week).padStart(3, "0")));
-  let dogru = 0, say = 0, tahminli = 0;
+  [r1, r2, r3, r4].forEach(r => { if (r.error) throw r.error; });
+  const S = r1.data.map(m => { const b = temel(m), g = r2.data.filter(x => x.match_no === m.match_no);
+    return {m, b, g, q: b.p ? duzelt(b.p, g) : null, c: m.crowd_1 != null ? [m.crowd_1 / 100, m.crowd_x / 100, m.crowd_2 / 100] : null}; });
+  const gecmis = r3.data.filter(x => x.coupons).sort((x, y) => (y.coupons.season + String(y.coupons.week).padStart(3, "0")).localeCompare(x.coupons.season + String(x.coupons.week).padStart(3, "0")));
+  durum.skorlar = Object.fromEntries(r1.data.map(m => [m.id, {s: m.score, r: m.result}]));
+  return {kuponlar, S, gecmis, kn: kanit(r4.data)};
+}
+const haftaSecici = V => `<select id="hafta" aria-label="Hafta">${V.kuponlar.map(k => `<option value="${k.id}" ${k.id === durum.kuponId ? "selected" : ""}>${esc(k.season)} · ${k.week}. hafta (${esc(k.status)})</option>`).join("")}</select>`;
+const haftaBagla = () => { document.getElementById("hafta").onchange = e => { durum.kuponId = Number(e.target.value); durum.taslak = null; ana(); }; };
 
-  const satirlar = S.map((s, i) => {
-    const {m, b, g, q} = s, o = b.o, top = q ? sirala(q)[0] : null;
-    if (b.t) tahminli++;
+function detayHtml(s, gecmis) {
+  const {m, b, g, q} = s, o = b.o;
+  const gi = g.map(x => `<div class="gi">${esc(x.source_name)} · ${esc(x.pick || "—")} · güven ${x.user_confidence || "—"}${x.note ? " · " + esc(x.note) : ""} <span class="mut">(${esc(x.status)})</span>${x.status === "beklemede" ? ` <button class="sl" data-id="${x.id}">sil</button>` : ""}</div>`).join("");
+  const form = `<div class="gf" data-no="${m.match_no}"><b>Dış tahmin ekle</b>${m.result ? '<div class="mut">Maç bitti: bu girdi karneye sayılmaz.</div>' : ""}
+    <input name="ad" placeholder="Kaynak (ChatGPT, Forebet, X hesabı…)"><select name="tip">${TIPLER.map(([a, n]) => `<option value="${a}">${n}</option>`).join("")}</select>
+    <select name="pick"><option value="">Tahmin (isteğe bağlı)</option>${["1","X","2","1X","X2","12"].map(x => `<option>${x}</option>`).join("")}</select>
+    <select name="guven">${[1,2,3,4,5].map(n => `<option value="${n}" ${n === 3 ? "selected" : ""}>Güven ${n}/5</option>`).join("")}</select>
+    <input name="not" placeholder="Not (isteğe bağlı)"><button class="btn ekle">Kaydet</button><div class="gm"></div></div>`;
+  return `<div class="det">${cubuk("Bot", b.t ? [pct(b.t.p1), pct(b.t.px), pct(b.t.p2)] : null)}${cubuk("Piyasa", o ? [pct(o.p1), pct(o.px), pct(o.p2)] : null)}${cubuk("Halk", [m.crowd_1, m.crowd_x, m.crowd_2])}${g.length && q ? cubuk("Girdili", q.map(x => Math.round(x * 100))) : ""}
+    <div class="mut">Temel: ${esc(b.k || "veri yok")}${m.needs_review ? " · eşleşme kontrol bekliyor" : ""}${b.t && b.t.locked_at ? " · kilit " + zaman(b.t.locked_at) : ""}</div>
+    ${b.t && b.t.rationale ? `<div class="gerekce"><b>Neden bu tahmin?</b> ${esc(b.t.rationale)}</div>` : ""}
+    ${formBlok(gecmis, m)}<div class="hv"></div><div class="mut" style="margin-top:6px">Kilit oyuncular: veri kaynağı henüz bağlı değil.</div>${gi}${form}</div>`;
+}
+
+async function maclarGoster() {
+  const ic = document.getElementById("icerik"), V = await yukle();
+  if (!V) { ic.innerHTML = '<div class="kart">Henüz kupon yok. Actions\'ta "Kupon topla" işini çalıştır.</div>'; return; }
+  const {S, gecmis} = V, taslak = durum.taslak && durum.taslak.id === durum.kuponId ? durum.taslak : null;
+  let dogru = 0, say = 0, halkD = 0, halkN = 0, biten = 0, girdi = 0;
+  const oge = S.map((s, i) => {
+    const {m, b, q} = s, dr = durumu(m), o = b.o, top = q ? sirala(q)[0] : null, sk = skorAyir(m.score);
     const fark = q && o ? Math.round((q[top] - Number(o["p" + ["1","x","2"][top]])) * 100) : null;
-    const tas = taslak ? taslak[durum.sutun][i] : null, pick = tas || (b.t ? b.t[durum.sutun] : null);
-    let isr = "";
-    if (pick && m.result) { const d = pick.includes(m.result); isr = d ? ' <span class="ok">✓</span>' : ' <span class="no">✗</span>'; if (!tas && b.t) { say++; if (d) dogru++; } }
-    const gi = g.map(x => `<div class="gi">${esc(x.source_name)} · ${esc(x.pick || "—")} · güven ${x.user_confidence || "—"}${x.note ? " · " + esc(x.note) : ""} <span class="mut">(${esc(x.status)})</span>${x.status === "beklemede" ? ` <button class="sl" data-id="${x.id}">sil</button>` : ""}</div>`).join("");
-    const form = `<div class="gf" data-no="${m.match_no}"><b>Dış tahmin ekle</b>${m.result ? '<div class="mut">Maç bitti: bu girdi karneye sayılmaz.</div>' : ""}
-      <input name="ad" placeholder="Kaynak (ChatGPT, Forebet, X hesabı…)"><select name="tip">${TIPLER.map(([a,n]) => `<option value="${a}">${n}</option>`).join("")}</select>
-      <select name="pick"><option value="">Tahmin (isteğe bağlı)</option>${["1","X","2","1X","X2","12"].map(x => `<option>${x}</option>`).join("")}</select>
-      <select name="guven">${[1,2,3,4,5].map(n => `<option value="${n}" ${n === 3 ? "selected" : ""}>Güven ${n}/5</option>`).join("")}</select>
-      <input name="not" placeholder="Not (isteğe bağlı)"><button class="btn ekle">Kaydet</button><div class="gm"></div></div>`;
-    return `<details class="sat"><summary><span class="nr">${m.match_no}</span><span class="ad">${esc(m.home)}<br>${esc(m.away)}<br><small class="mut2">${m.score ? esc(m.score) + " (" + esc(m.result) + ")" : zaman(m.kickoff)}</small></span>
-      <span class="fy">${q ? "%" + Math.round(q[top] * 100) + " " + AD[top] : "—"}${fark == null ? "" : ` <small class="${fark >= 0 ? "up" : "dn"}">${fark >= 0 ? "▲" : "▼"}${Math.abs(fark)}</small>`}</span>${q ? spark(m.odds_snapshots, top) : "<span></span>"}
-      <span class="pk">${pick ? esc(pick) + isr : "—"}${tas ? "*" : ""}</span></summary><div class="det">
-      ${cubuk("Bot", b.t ? [pct(b.t.p1), pct(b.t.px), pct(b.t.p2)] : null)}${cubuk("Piyasa", o ? [pct(o.p1), pct(o.px), pct(o.p2)] : null)}${cubuk("Halk", [m.crowd_1, m.crowd_x, m.crowd_2])}${g.length && q ? cubuk("Girdili", q.map(x => Math.round(x * 100))) : ""}
-      <div class="mut">Temel: ${esc(b.k || "veri yok")}${m.needs_review ? " · eşleşme kontrol bekliyor" : ""}${b.t && b.t.locked_at ? " · kilit " + zaman(b.t.locked_at) : ""}</div>
-      ${formBlok(gecmis, m)}<div class="hv"></div><div class="mut" style="margin-top:6px">Kilit oyuncular: veri kaynağı henüz bağlı değil.</div>${b.t && b.t.rationale ? `<details><summary>Gerekçe</summary><p>${esc(b.t.rationale)}</p></details>` : ""}${gi}${form}</div></details>`;
-  }).join("");
-
-  const fiyat = Number(durum.fiyat) || 0, kn = kanit(r4.data);
-  const panel = taslak ? `<div class="kart"><h2>Kupon taslağı</h2><p class="sil">Bot, piyasa, halk ve dış girdilerden üretildi (girdi etkisi en fazla 5 puan). Kilitli tahmin değildir, kayda geçmez. Kazanç garantisi yoktur.</p>
-    ${SUTUNLAR.map(([a, ad]) => { const c = taslak[a], n = c.reduce((x, p) => x * p.length, 1), kap = c.reduce((t, p, i) => t + (S[i].q ? [...p].reduce((u, ch) => u + S[i].q[IDX[ch]], 0) : 0), 0);
-      return `<div class="tk"><b>${ad}</b> <span class="mut">${n} kolon · ${n * fiyat} TL · beklenen kapsama ${kap.toFixed(1)}/15</span><div class="tp">${c.map((p, i) => `${i + 1}:${esc(p)}`).join("  ")}</div></div>`; }).join("")}
-    ${butcePanel(taslak, kn)}<label class="mut">Kolon fiyatı, TL (varsayım)<input id="fy" type="number" min="0" value="${durum.fiyat}"></label><button class="btn" id="kop">Kopyala</button></div>` : "";
-
-  ic.innerHTML = `<select id="hafta" aria-label="Hafta">${kuponlar.map(k => `<option value="${k.id}" ${k.id === durum.kuponId ? "selected" : ""}>${esc(k.season)} · ${k.week}. hafta (${esc(k.status)})</option>`).join("")}</select>
-    <div class="sekme">${SUTUNLAR.map(([a, ad]) => `<button class="btn ${durum.sutun === a ? "sec" : ""}" data-c="${a}">${ad}</button>`).join("")}</div>
-    <div class="ozet">${tahminli}/15 maçta kilitli tahmin${say ? " · sonuçlanan " + say + " maçta <b>" + dogru + " doğru</b>" : ""} · dış girdi: ${r2.data.length}</div>
-    <label class="mut">Bütçe (TL)<input id="bt" type="number" min="0" value="${durum.butce}"></label><button class="btn uret" id="uret">Kupon üret</button>${panel}<div class="liste">${satirlar}</div><p class="mut2">Okla gösterilen: bot/girdili olasılığın piyasadan farkı (puan). Çizgi: piyasa olasılığının seyri. * taslak seçim.</p>`;
-
-  document.getElementById("hafta").onchange = e => { durum.kuponId = Number(e.target.value); ana(); };
+    const kilit = b.t ? b.t[durum.sutun] : null, tas = taslak ? taslak[durum.sutun][i] : null, pick = tas || kilit;
+    girdi += s.g.length; let isr = "", sinif = "";
+    if (dr === "biten") { biten++; if (s.c) { halkN++; if (AD[sirala(s.c)[0]] === m.result) halkD++; } }
+    if (pick && m.result) { const d = pick.includes(m.result); sinif = d ? "dg" : "yn"; isr = d ? ' <span class="ok">✓</span>' : ' <span class="no">✗</span>'; if (!tas && b.t) { say++; if (d) dogru++; } }
+    const zam = dr === "canli" ? '<span class="rz canli">CANLI</span>' : dr === "biten" ? '<span class="rz">MS</span>' : `<span class="saat">${saatStr(m.kickoff)}</span>`;
+    const gun = m.kickoff ? new Date(m.kickoff).toLocaleDateString("tr-TR", {weekday: "short", day: "numeric", month: "short"}) : "";
+    const kart = `<details class="mc ${dr} ${sinif}" data-i="${i}"><summary><div class="zam">${zam}<small>${gun}</small></div>
+      <div class="tms"><div class="tm"><span>${esc(kisa(m.home))}</span><b>${sk ? sk[0] : dr === "canli" ? "–" : ""}</b></div><div class="tm"><span>${esc(kisa(m.away))}</span><b>${sk ? sk[1] : dr === "canli" ? "–" : ""}</b></div></div>
+      <div class="tp2"><span class="pk">${pick ? esc(pick) + isr : "—"}${tas ? "*" : ""}</span><small>${q ? "%" + Math.round(q[top] * 100) + " " + AD[top] : ""}${fark == null ? "" : ` <i class="${fark >= 0 ? "up" : "dn"}">${fark >= 0 ? "▲" : "▼"}${Math.abs(fark)}</i>`}</small>${q ? spark(m.odds_snapshots, top) : ""}</div></summary>${detayHtml(s, gecmis)}</details>`;
+    const tablo = `<tr class="${sinif}"><td>${m.match_no}</td><td style="text-align:left">${esc(kisa(m.home))} – ${esc(kisa(m.away))}</td><td>${sk ? sk.join("-") : saatStr(m.kickoff)}</td><td>${q ? AD[top] + " %" + Math.round(q[top] * 100) : "—"}</td><td>${s.c ? AD[sirala(s.c)[0]] + " %" + Math.round(Math.max(...s.c) * 100) : "—"}</td><td><b>${pick ? esc(pick) + isr : "—"}</b></td></tr>`;
+    const tick = `<span class="ti ${dr}">${dr === "canli" ? '<i class="nokta"></i>' : ""}${esc(kisa(m.home))} <b>${sk ? sk.join("-") : dr === "yaklasan" ? saatStr(m.kickoff) : "v"}</b> ${esc(kisa(m.away))}</span>`;
+    return {dr, kart, tablo, tick, no: m.match_no, t: m.kickoff || ""};
+  });
+  const sayi = f => f === "tumu" ? oge.length : oge.filter(x => x.dr === f).length;
+  const sira = {canli: 0, yaklasan: 1, biten: 2};
+  const gor = oge.filter(x => durum.filtre === "tumu" || x.dr === durum.filtre).sort((a, b) => sira[a.dr] - sira[b.dr] || a.no - b.no);
+  const bant = oge.slice().sort((a, b) => sira[a.dr] - sira[b.dr] || a.t.localeCompare(b.t)).map(x => x.tick).join("");
+  const yuz = (a, b) => b ? Math.round(a / b * 100) : 0;
+  ic.innerHTML = `${haftaSecici(V)}
+    <div class="ticker" aria-label="Haftanın maçları"><div class="band">${bant}${bant}</div></div>
+    <div class="tiles"><div class="tile"><small>Oynanan</small><b>${biten}/${oge.length}</b><div class="ilr"><i style="width:${yuz(biten, oge.length)}%"></i></div></div>
+      <div class="tile"><small>Bot isabeti</small><b>${say ? dogru + "/" + say : "—"}</b><span class="mut2">${say ? "%" + yuz(dogru, say) : "kilitli tahmin yok"}</span></div>
+      <div class="tile"><small>Halk favorisi</small><b>${halkN ? halkD + "/" + halkN : "—"}</b><span class="mut2">${halkN ? "%" + yuz(halkD, halkN) : ""}</span></div></div>
+    <div class="chips" role="tablist">${[["tumu","Tümü"],["canli","Canlı"],["yaklasan","Yaklaşan"],["biten","Biten"]].map(([f, a]) => `<button class="chip ${durum.filtre === f ? "ak" : ""}" data-f="${f}">${a} <small>${sayi(f)}</small></button>`).join("")}
+      <span class="bos"></span><button class="chip ${durum.gorunum === "kart" ? "ak" : ""}" data-g="kart" aria-label="Kart görünümü">▦</button><button class="chip ${durum.gorunum === "tablo" ? "ak" : ""}" data-g="tablo" aria-label="Tablo görünümü">☰</button></div>
+    <div class="sekme sut">${SUTUNLAR.map(([a, ad]) => `<button class="btn kucuk ${durum.sutun === a ? "sec" : ""}" data-c="${a}">${ad}</button>`).join("")}</div>
+    ${gor.length ? (durum.gorunum === "tablo" ? `<div class="kart scroll"><table><tr><th>#</th><th>Maç</th><th>Skor</th><th>Bot</th><th>Halk</th><th>Seçim</th></tr>${gor.map(x => x.tablo).join("")}</table></div>` : gor.map(x => x.kart).join("")) : '<div class="kart">Bu filtrede maç yok.</div>'}
+    <p class="mut2">Dış girdi: ${girdi} · ▲▼ bot/girdili olasılığın piyasadan farkı (puan) · çizgi piyasa seyri · * taslak seçim. Canlı skor henüz kaynaktan akmıyor, skorlar sonuç toplama işiyle gelir.</p>
+    <button class="btn ikinci kucuk" id="demo">⚽ Gol uyarısını dene (örnek)</button>`;
+  haftaBagla();
+  ic.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { durum.filtre = b.dataset.f; ana(); });
+  ic.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { durum.gorunum = b.dataset.g; ana(); });
   ic.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { durum.sutun = b.dataset.c; ana(); });
-  document.getElementById("uret").onclick = () => {
-    durum.butce = document.getElementById("bt").value;
-    const S2 = S.map(s => s.m.result ? Object.assign({}, s, {q: [0, 1, 2].map(k => k === IDX[s.m.result] ? 1 : 0)}) : s);
-    durum.taslak = Object.assign({id: durum.kuponId}, kolonlar(S), {butce: butceKupon(S2, Math.floor(Number(durum.butce) / (Number(durum.fiyat) || 10)))});
-    ana();
-  };
-  ic.querySelectorAll(".sat").forEach((d, i) => d.addEventListener("toggle", () => { if (d.open && !d.dataset.h) { d.dataset.h = 1; hava(S[i].m, d.querySelector(".hv")); } }));
-  if (taslak) {
-    document.getElementById("fy").onchange = e => { durum.fiyat = e.target.value; ana(); };
-    document.getElementById("kop").onclick = e => { navigator.clipboard.writeText(SUTUNLAR.map(([a, ad]) => ad + ": " + taslak[a].map((p, i) => (i + 1) + ":" + p).join(" ")).join("\n")); e.target.textContent = "Kopyalandı"; };
-  }
+  document.getElementById("demo").onclick = () => uyar("⚽ GOL! (örnek)", "Galatasaray 1-0 Samsunspor · 23'");
+  ic.querySelectorAll(".mc").forEach(d => d.addEventListener("toggle", () => { if (d.open && !d.dataset.h) { d.dataset.h = 1; hava(S[Number(d.dataset.i)].m, d.querySelector(".hv")); } }));
   ic.querySelectorAll(".ekle").forEach(b => b.onclick = async () => {
     const d = b.closest(".gf"), v = n => d.querySelector("[name=" + n + "]").value, gm = d.querySelector(".gm");
     if (!v("ad").trim()) { gm.textContent = "Kaynak adını yaz."; return; }
@@ -230,6 +303,27 @@ const gecmis = r3.data.filter(x => x.coupons).sort((x, y) => (y.coupons.season +
     error ? gm.textContent = "Kaydedilemedi: " + error.message : ana();
   });
   ic.querySelectorAll(".sl").forEach(b => b.onclick = async () => { await sb.from("external_inputs").delete().eq("id", b.dataset.id); ana(); });
+}
+
+const biletHtml = c => `<div class="bilet">${c.map((p, i) => `<div class="bs"><small>${i + 1}</small><span class="cp ${p.length > 1 ? "cx" : "c" + p}">${esc(p)}</span></div>`).join("")}</div>`;
+async function kuponSekmesi() {
+  const ic = document.getElementById("icerik"), V = await yukle();
+  if (!V) { ic.innerHTML = '<div class="kart">Henüz kupon yok.</div>'; return; }
+  const {S, kn} = V, taslak = durum.taslak && durum.taslak.id === durum.kuponId ? durum.taslak : null, fiyat = Number(durum.fiyat) || 0;
+  const tekler = taslak ? SUTUNLAR.map(([a, ad]) => { const c = taslak[a], n = c.reduce((x, p) => x * p.length, 1), kap = c.reduce((t, p, i) => t + (S[i].q ? [...p].reduce((u, ch) => u + S[i].q[IDX[ch]], 0) : 0), 0);
+    return `<div class="kart"><div class="s"><h2>${ad}</h2><span class="sil">${n} kolon · ${n * fiyat} TL</span></div>${biletHtml(c)}<div class="sil">Beklenen kapsama ${kap.toFixed(1)}/15</div></div>`; }).join("") : "";
+  ic.innerHTML = `${haftaSecici(V)}<div class="kart"><h2>Bütçene göre kupon üret</h2><p class="sil">Bot, piyasa, halk ve dış girdilerden en uygun çiftleme ve üçlemeleri seçer.</p>
+    <label class="mut">Bütçe (TL)<input id="bt" type="number" min="0" value="${durum.butce}"></label><label class="mut">Kolon fiyatı, TL (varsayım)<input id="fy" type="number" min="0" value="${durum.fiyat}"></label>
+    <button class="btn uret" id="uret">Kupon üret</button></div>
+    ${taslak ? `<div class="kart">${butcePanel(taslak, kn)}</div>${tekler}<button class="btn" id="kop">Kopyala</button><p class="mut2">Taslaktır: kilitli tahmin değildir, kayda geçmez. Kazanç garantisi yoktur.</p>` : ""}`;
+  haftaBagla();
+  document.getElementById("fy").onchange = e => { durum.fiyat = e.target.value; ana(); };
+  document.getElementById("uret").onclick = () => {
+    durum.butce = document.getElementById("bt").value; durum.fiyat = document.getElementById("fy").value;
+    const S2 = S.map(s => s.m.result ? Object.assign({}, s, {q: [0, 1, 2].map(k => k === IDX[s.m.result] ? 1 : 0)}) : s);
+    durum.taslak = Object.assign({id: durum.kuponId}, kolonlar(S), {butce: butceKupon(S2, Math.floor(Number(durum.butce) / (Number(durum.fiyat) || 10)))}); ana();
+  };
+  if (taslak) document.getElementById("kop").onclick = e => { const b = taslak.butce; navigator.clipboard.writeText((b.kol ? "Bütçe: " + b.picks.map((p, i) => (i + 1) + ":" + p).join(" ") + "\n" : "") + SUTUNLAR.map(([a, ad]) => ad + ": " + taslak[a].map((p, i) => (i + 1) + ":" + p).join(" ")).join("\n")); e.target.textContent = "Kopyalandı"; };
 }
 
 const SPON = new Set(["fk","fc","sk","as","ac","afc","cf","kulubu","club","calcio","sc","cd","ud","de","kv","cp","rc","bk","sv","ssc","us","rams","ikas","natura","dunyasi","arca","corendon","caykur","tumosan","torku","istanbul","a","b","c","s"]);
@@ -305,7 +399,7 @@ function butcePanel(t, kn) {
   if (!b.kol) return '<div class="hata">Bütçe en az bir kolona yetmiyor.</div>';
   const oner = !kn.kapi ? `Katlama önerilmez: bot henüz halkı geçtiğini kanıtlamadı (${kn.hafta} hafta, ${kn.n} maç${kn.n ? `; hata puanı bot ${kn.bot.toFixed(3)}, halk ${kn.halk.toFixed(3)}` : ""}). Açılması için en az 4 hafta, 45 maç ve halkın altında hata gerekiyor. Şimdilik gölge mod.`
     : b.p12 >= 0.2 ? "Bu hafta uygun görünüyor: bütçeyi en fazla ×1,5 artırabilirsin (üst sınır ×2). Yalnızca kaybetmeyi göze alabileceğin tutarla." : "Bu hafta standart bütçe öneriliyor, artırma önerilmez.";
-  return `<div class="tk"><b>Bütçe kuponu</b> <span class="mut">${b.kol} kolon · ${b.kol * (Number(durum.fiyat) || 10)} TL</span><div class="tp">${b.picks.map((p, i) => `${i + 1}:${esc(p)}`).join("  ")}</div>
+  return `<div class="tk"><b>Bütçe kuponu</b> <span class="mut">${b.kol} kolon · ${b.kol * (Number(durum.fiyat) || 10)} TL</span>${biletHtml(b.picks)}
     <div class="mut">Model doğruysa ve maçlar bağımsızsa: en az 12 doğru %${(b.p12 * 100).toFixed(0)} · en az 13 doğru %${(b.p13 * 100).toFixed(0)} · beklenen kapsama ${b.kap.toFixed(1)}/15. Oynanmış maçlar sonuçla sabitlendi.</div><div class="oner">${oner}</div></div>`;
 }
 async function girdiGoster() {
