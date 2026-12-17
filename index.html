@@ -97,7 +97,7 @@ td.uy{background:#e6f6ec}td.ay{background:#fff1d6}td.bt{background:#e8f0f7}td.dg
 const SB_URL = "https://yqfyphxtwgcafykmpdph.supabase.co";
 const SUTUNLAR = [["pick_safe","Güvenli"],["pick_balanced","Dengeli"],["pick_aggressive","Agresif"]];
 const app = document.getElementById("app");
-let sb, durum = {sekme:"mac", filtre:"tumu", gorunum:"kart", ses:false, skorlar:null, sutun:"pick_safe", kuponId:null, fiyat:10, butce:100, taslak:null};
+let sb, durum = {sekme:"mac", filtre:"tumu", gorunum:"kart", ses:false, skorlar:null, onb:{}, sutun:"pick_safe", kuponId:null, fiyat:10, butce:100, taslak:null};
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pct = p => p == null ? null : Math.round(Number(p) * 100);
@@ -223,6 +223,10 @@ const saatStr = t => t ? new Date(t).toLocaleTimeString("tr-TR", {hour: "2-digit
 const temiz = n => n.replace(/^(ikas|rams|natura dünyası|tümosan|corendon|çaykur|arca|torku|bitexen)\s+/i, "").replace(/\s+(fk|sportif faaliyetler)$/i, "");
 const kisa = n => { const t = temiz(n); return t.length > 15 ? t.slice(0, 14) + "…" : t; };
 
+async function cached(k, fn) {   // geçmiş verileri 10 dk bellekte tutar: Supabase veri indirme kotasını korur
+  const o = durum.onb[k]; if (o && Date.now() - o.t < 600000) return {data: o.d, error: null};
+  const r = await fn(); if (!r.error) durum.onb[k] = {t: Date.now(), d: r.data}; return r;
+}
 async function yukle() {
   const {data: kuponlar, error} = await sb.from("coupons").select("id,season,week,status").order("season", {ascending: false}).order("week", {ascending: false}).limit(60);
   if (error) throw error; if (!kuponlar.length) return null;
@@ -230,8 +234,8 @@ async function yukle() {
   const [r1, r2, r3, r4] = await Promise.all([
     sb.from("coupon_matches").select("*, predictions(*), odds_snapshots(*)").eq("coupon_id", durum.kuponId).order("match_no"),
     sb.from("external_inputs").select("*").eq("coupon_id", durum.kuponId).order("created_at"),
-    sb.from("coupon_matches").select("home,away,score,coupons(week,season)").not("result", "is", null).limit(1500),
-    sb.from("predictions").select("coupon_match_id,p1,px,p2,coupon_matches(result,crowd_1,crowd_x,crowd_2,coupon_id)").limit(3000)]);
+    cached("gecmis", () => sb.from("coupon_matches").select("home,away,score,coupons(week,season)").not("result", "is", null).limit(1500)),
+    cached("kanit", () => sb.from("predictions").select("coupon_match_id,p1,px,p2,coupon_matches(result,crowd_1,crowd_x,crowd_2,coupon_id)").limit(3000))]);
   [r1, r2, r3, r4].forEach(r => { if (r.error) throw r.error; });
   const S = r1.data.map(m => { const b = temel(m), g = r2.data.filter(x => x.match_no === m.match_no);
     return {m, b, g, q: b.p ? duzelt(b.p, g) : null, c: m.crowd_1 != null ? [m.crowd_1 / 100, m.crowd_x / 100, m.crowd_2 / 100] : null}; });
