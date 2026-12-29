@@ -93,6 +93,13 @@ td.uy{background:#e6f6ec}td.ay{background:#fff1d6}td.bt{background:#e8f0f7}td.dg
 .kbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:6;background:var(--altin);color:var(--yazi);border:0;border-radius:999px;padding:10px 18px;font-weight:700;box-shadow:0 6px 22px #0006;cursor:pointer;white-space:nowrap}
 .av{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;font:700 10px system-ui;font-style:normal;color:#fff;margin-right:7px;vertical-align:middle}
 .hot{display:block;font-size:12px;color:#fbbf24}
+.sr{color:#9fb6c8;font-size:11px;margin-left:5px;font-weight:600}
+.pd{padding:10px 12px}.pd summary{font-size:15px}.pd .chip{color:var(--yazi);border-color:#c5ccd3;background:#f3f5f7}.pd .chip.ak{background:var(--altin);border-color:var(--altin)}
+.ptb td,.ptb th{padding:4px 3px;font-size:12px}.ptb tr.bu td{background:#fff3cf}.ptb tr.bu td:first-child{box-shadow:inset 3px 0 0 var(--altin)}
+.skr{display:flex;gap:3px;flex-wrap:wrap;margin:4px 0}.sk{width:24px;height:24px;border-radius:5px;font:700 12px/24px system-ui;text-align:center;color:#fff}
+.sk.G{background:#16a34a}.sk.B{background:#d97706}.sk.M{background:#9ca3af}.sk.fv{outline:2px solid #1A1A1A;outline-offset:1px}
+.cp.dg{background:#c9efd7;color:#14532d}.cp.yn{background:#fbd5d0;color:#7f1d1d}
+.pd .scroll{max-height:300px;overflow-y:auto}.ptb th{position:sticky;top:0;background:#fff}
 </style>
 </head>
 <body>
@@ -102,7 +109,7 @@ td.uy{background:#e6f6ec}td.ay{background:#fff1d6}td.bt{background:#e8f0f7}td.dg
 const SB_URL = "https://yqfyphxtwgcafykmpdph.supabase.co";
 const SUTUNLAR = [["pick_safe","Güvenli"],["pick_balanced","Dengeli"],["pick_aggressive","Agresif"]];
 const app = document.getElementById("app");
-let sb, durum = {sekme:"mac", filtre:"tumu", gorunum:"kart", ses:false, skorlar:null, onb:{}, sutun:"pick_safe", kuponId:null, fiyat:10, butce:100, taslak:null};
+let sb, durum = {sekme:"mac", filtre:"tumu", gorunum:"kart", ses:false, skorlar:null, onb:{}, std:[], lig:null, pdAcik:true, sutun:"pick_safe", kuponId:null, fiyat:10, butce:100, taslak:null};
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pct = p => p == null ? null : Math.round(Number(p) * 100);
@@ -144,11 +151,11 @@ function ana() {
   app.innerHTML = `<div class="ust"><h1 class="logo">⚽ Spor Toto Bot</h1><div class="sekme">
     <button class="btn ikinci" id="ses" aria-label="Uyarı sesi" aria-pressed="${durum.ses}">${durum.ses ? "🔔" : "🔕"}</button><button class="btn ikinci" id="cikis">Çıkış</button></div></div>
     <div id="icerik">Yükleniyor…</div>
-    ${kuponBar()}<nav class="alt">${[["mac","⚽","Maçlar"],["kupon","🎫","Kupon"],["girdi","✍️","Girdi"],["kontrol","🛠️","Kontrol"]].map(([k, e, a]) => `<button data-s="${k}" class="${durum.sekme === k ? "ak" : ""}"><span>${e}</span>${a}</button>`).join("")}</nav>`;
+    ${kuponBar()}<nav class="alt">${[["mac","⚽","Maçlar"],["kupon","🎫","Kupon"],["karne","📈","Karne"],["girdi","✍️","Girdi"],["kontrol","🛠️","Kontrol"]].map(([k, e, a]) => `<button data-s="${k}" class="${durum.sekme === k ? "ak" : ""}"><span>${e}</span>${a}</button>`).join("")}</nav>`;
   app.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { durum.sekme = b.dataset.s; ana(); });
   document.getElementById("cikis").onclick = async () => { await sb.auth.signOut(); girisEkrani(); };
   document.getElementById("ses").onclick = () => { durum.ses = !durum.ses; if (durum.ses) bip(); ana(); };
-  ({mac: maclarGoster, kupon: kuponSekmesi, girdi: girdiGoster, kontrol: kontrolGoster})[durum.sekme]().catch(e => document.getElementById("icerik").innerHTML = hata(e));
+  ({mac: maclarGoster, kupon: kuponSekmesi, karne: karneGoster, girdi: girdiGoster, kontrol: kontrolGoster})[durum.sekme]().catch(e => document.getElementById("icerik").innerHTML = hata(e));
   anketBaslat();
 }
 function gunEtiket(t) {
@@ -187,6 +194,94 @@ function geriSayimBaslat() { clearInterval(window._gs); window._gs = setInterval
 function kuponBar() {
   const b = durum.taslak && durum.taslak.butce; if (!b || !b.kol || durum.sekme === "kupon") return "";
   return `<button class="kbar" data-s="kupon">🎫 Kuponum · ${b.kol} kolon · ${b.kol * (Number(durum.fiyat) || 10)} TL · 12+ %${Math.round(b.p12 * 100)}</button>`;
+}
+
+const ALIASK = {marsilya: "marseille", lyonnais: "lyon", inter: "internazionale", munih: "munchen"};
+function siraBul(takim) {   // takımı haftanın puan tablolarında bulur; belirsizse boş döner
+  const A = [...tk(takim)].map(t => ALIASK[t] || t); let best = null;
+  for (const L of durum.std || []) for (const r of L.rows) {
+    const B = new Set([...tk(r.team || "")].map(t => ALIASK[t] || t)), ort = A.filter(t => B.has(t) && t.length >= 4).length;
+    if (!ort) continue;
+    const pr = L.league_code === "CL" ? 1 : 0;
+    if (!best || ort > best.ort || (ort === best.ort && pr < best.pr)) best = {ort, r, L, pr}; else if (ort === best.ort && pr === best.pr && best.r !== r) best.cak = true;
+  }
+  return best && !best.cak ? best : null;
+}
+const srk = t => { const b = siraBul(t); return b ? `<small class="sr">${b.r.pos}.</small>` : ""; };
+function puanBlok(m) {
+  const f = (ad, t) => { const b = siraBul(t); return b ? `<div class="gi"><b>${ad}</b>: ${b.r.pos}. sıra · ${b.r.pts} puan · ${b.r.played} maç (${b.r.won}G ${b.r.draw}B ${b.r.lost}M) · averaj ${b.r.gd > 0 ? "+" : ""}${b.r.gd} <span class="mut">${esc(b.L.league_name)}</span></div>` : ""; };
+  const h = f("Ev sahibi", m.home) + f("Deplasman", m.away);
+  return h ? `<div class="mut" style="margin-top:8px">Puan durumu</div>${h}` : "";
+}
+function puanKarti(S) {
+  const std = durum.std || [];
+  if (!std.length) return `<details class="kart pd"><summary>📊 Puan durumları</summary><p class="sil">Henüz veri yok. Actions'ta <b>Puan topla</b> işini çalıştır.</p></details>`;
+  const bu = new Map();
+  S.forEach(s => [s.m.home, s.m.away].forEach(t => { const b = siraBul(t); if (b) { if (!bu.has(b.L.league_code)) bu.set(b.L.league_code, new Set()); bu.get(b.L.league_code).add(b.r); } }));
+  if (!durum.lig) { try { durum.lig = localStorage.getItem("stb_lig"); } catch (e) {} }
+  const nb = x => (bu.get(x.league_code) || {size: 0}).size, ligler = std.slice().sort((a, b) => nb(b) - nb(a));
+  if (!ligler.length) return "";
+  const L = ligler.find(x => x.league_code === durum.lig) || ligler[0], set = bu.get(L.league_code) || new Set();
+  return `<details class="kart pd" ${durum.pdAcik ? "open" : ""}><summary>📊 Puan durumları <small class="mut">${bu.size} lig bu haftanın kuponunda</small></summary>
+    <div class="chips">${ligler.map(x => `<button class="chip ${x.league_code === L.league_code ? "ak" : ""}" data-l="${esc(x.league_code)}">${esc(x.league_name)} ${nb(x) ? "<small>" + nb(x) + "</small>" : ""}</button>`).join("")}</div>
+    <div class="scroll"><table class="ptb"><tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>AV</th><th>P</th></tr>
+    ${L.rows.map(r => `<tr class="${set.has(r) ? "bu" : ""}"><td>${r.pos}</td><td style="text-align:left">${esc(kisa(r.team || ""))}</td><td>${r.played ?? ""}</td><td>${r.won ?? ""}</td><td>${r.draw ?? ""}</td><td>${r.lost ?? ""}</td><td>${r.gd ?? ""}</td><td><b>${r.pts ?? ""}</b></td></tr>`).join("")}</table></div>
+    <p class="sil">Sarı satırlar bu haftanın kuponundaki takımlar · güncelleme ${zaman(L.updated_at)}</p></details>`;
+}
+
+const FAV_ESIK = 0.55, SUR_PENCERE = 12, SUR_ORAN = 0.40, SUR_YER = 0.50;
+function surpriz(g, rakip, yer) {   // rakibin son 12 maçında büyük favorilere karşı beraberlik/galibiyet (sürpriz) oranı
+  const son = [];
+  for (const r of g) {
+    if (son.length >= SUR_PENCERE) break;
+    if (!r.result) continue;
+    let y; if (ayni(r.home, rakip)) y = "ev"; else if (ayni(r.away, rakip)) y = "dep"; else continue;
+    const c = [r.crowd_1, r.crowd_x, r.crowd_2], t = c[0] + c[1] + c[2]; let fav = null;
+    if (c.every(v => v != null) && t > 0) fav = (y === "ev" ? c[2] : c[0]) / t >= FAV_ESIK;
+    const gg = y === "ev" ? (r.result === "1" ? "G" : r.result === "X" ? "B" : "M") : (r.result === "2" ? "G" : r.result === "X" ? "B" : "M");
+    son.push({y, fav, g: gg});
+  }
+  const u = son.filter(x => x.fav), s = u.filter(x => x.g !== "M"), uv = u.filter(x => x.y === yer), sv = uv.filter(x => x.g !== "M");
+  const oran = u.length ? s.length / u.length : null, oranY = uv.length ? sv.length / uv.length : null;
+  return {n: son.length, nU: u.length, nS: s.length, oran, nUV: uv.length, nSV: sv.length, yuksek: (u.length >= 3 && oran >= SUR_ORAN) || (uv.length >= 2 && oranY >= SUR_YER), dizi: son};
+}
+function surprizBlok(s) {
+  const r = s.sr; if (!r) return "";
+  const kor = r.top === 0 ? "1X" : "X2";
+  const kare = x => `<span class="sk ${x.g}${x.fav ? " fv" : ""}" title="${x.y === "ev" ? "evinde" : "deplasmanda"}${x.fav ? ", büyük favoriye karşı" : ""}">${x.g}</span>`;
+  const ozet = r.nU === 0 ? "Büyük favorilere karşı maç verisi yok." : `${r.nU} büyük favoriye karşı ${r.nS} kez puan aldı (%${Math.round(r.oran * 100)})${r.nUV ? `, aynı sahada ${r.nSV}/${r.nUV}` : ""}.`;
+  const karar = r.yuksek ? `<b class="no">Sürpriz potansiyeli yüksek: banko tek bırakılmaz, ${kor} ile korunur.</b>` : r.nU >= 3 ? "Risk düşük: banko tek bırakılabilir." : "Veri az: banko tek bırakıldı, dikkatli ol.";
+  return `<div class="mut" style="margin-top:8px">Sürpriz grafiği · rakip: ${esc(r.rakip)} (son ${r.n} maç)</div><div class="skr">${r.dizi.slice().reverse().map(kare).join("") || '<span class="mut">kayıt yok</span>'}</div><div class="gi">${ozet} ${karar}</div><div class="mut">Çerçeveli kare: büyük favoriye karşı maç. G galibiyet, B beraberlik, M mağlubiyet (rakip adına).</div>`;
+}
+async function karneGoster() {
+  const ic = document.getElementById("icerik");
+  const [a, b] = await Promise.all([
+    sb.from("coupons").select("id,season,week,coupon_matches(match_no,home,away,result,crowd_1,crowd_x,crowd_2,predictions(pick_safe,pick_balanced,pick_aggressive))").order("season", {ascending: false}).order("week", {ascending: false}).limit(40),
+    sb.from("saved_coupons").select("*").order("created_at", {ascending: false}).limit(60)]);
+  if (a.error) throw a.error;
+  const kayit = b.error ? [] : b.data, kayitYok = !!b.error;
+  const sk = ms => ms.slice().sort((x, y) => x.match_no - y.match_no);
+  const dk = (picks, ms) => { let n = 0, t = 0; ms.forEach(m => { const p = picks[m.match_no - 1]; if (!m.result || !p || p === "?") return; t++; if (p.includes(m.result)) n++; }); return [n, t]; };
+  const hc = (n, t, esik) => t ? `<td class="${esik && n >= esik ? "dg" : ""}">${n}/${t}<br><small class="mut">%${Math.round(n / t * 100)}</small></td>` : '<td class="mut">—</td>';
+  const top = {g: [0, 0], d: [0, 0], a: [0, 0], h: [0, 0]};
+  const satirlar = a.data.map(c => {
+    const ms = sk(c.coupon_matches || []), biten = ms.filter(m => m.result).length; if (!biten) return "";
+    const kol = col => { let n = 0, t = 0; ms.forEach(m => { const p = (m.predictions || [])[0]; if (!m.result || !p) return; t++; if (p[col].includes(m.result)) n++; }); return [n, t]; };
+    const [g, d, ag] = [kol("pick_safe"), kol("pick_balanced"), kol("pick_aggressive")];
+    let hn = 0, ht = 0; ms.forEach(m => { if (!m.result || m.crowd_1 == null) return; ht++; if (AD[sirala([m.crowd_1, m.crowd_x, m.crowd_2])[0]] === m.result) hn++; });
+    [["g", g], ["d", d], ["a", ag], ["h", [hn, ht]]].forEach(([k, v]) => { top[k][0] += v[0]; top[k][1] += v[1]; });
+    const mine = kayit.filter(k => k.coupon_id === c.id).map(k => dk(k.picks, ms)), best = mine.sort((x, y) => y[0] - x[0])[0];
+    return `<tr><td>${c.week}</td><td>${biten}/15</td>${hc(g[0], g[1])}${hc(d[0], d[1])}${hc(ag[0], ag[1])}${hc(hn, ht)}${best ? hc(best[0], best[1], 12).replace("</td>", best[0] >= 12 && best[1] === 15 ? " 🎯</td>" : "</td>") : '<td class="mut">—</td>'}</tr>`;
+  }).join("");
+  const kayitKart = kayit.map(k => { const c = a.data.find(x => x.id === k.coupon_id), ms = c ? sk(c.coupon_matches || []) : [], [n, t] = dk(k.picks, ms);
+    return `<div class="kart"><div class="s"><h2>${c ? c.week + ". hafta" : "Hafta ?"}</h2><span class="sil">${k.kol} kolon${k.budget ? " · " + k.budget + " TL" : ""} · ${t ? n + "/" + t + " doğru" : "sonuç bekleniyor"}${n >= 12 && t === 15 ? " 🎯" : ""}</span></div>
+      <div class="bilet">${k.picks.map((p, i) => { const m = ms.find(x => x.match_no === i + 1), cls = m && m.result && p !== "?" ? (p.includes(m.result) ? "dg" : "yn") : "";
+        return `<div class="bs"><small>${i + 1}</small><span class="cp cx ${cls}">${esc(p)}</span></div>`; }).join("")}</div><div class="sil">Kaydedilme: ${zaman(k.created_at)}</div></div>`; }).join("");
+  const yuz = ([n, t]) => t ? `${n}/${t} (%${Math.round(n / t * 100)})` : "—";
+  ic.innerHTML = `<div class="kart"><h2>Haftalık karne</h2><p class="sil">Bot sütunları yalnızca maçtan önce kilitlenmiş tahminleri sayar. Kolon başına isabet: seçimin maç sonucunu kapsaması. Kuponum: kaydettiğin kuponun en iyi sonucu (🎯 15 maç bitince en az 12 doğru).</p>
+    <div class="scroll"><table class="kk"><tr><th>Hafta</th><th>Biten</th><th>Güvenli</th><th>Dengeli</th><th>Agresif</th><th>Halk</th><th>Kuponum</th></tr>${satirlar || '<tr><td colspan="7" class="mut">Henüz sonuçlanan hafta yok.</td></tr>'}
+    <tr class="ozt"><td colspan="2">Sezon</td><td>${yuz(top.g)}</td><td>${yuz(top.d)}</td><td>${yuz(top.a)}</td><td>${yuz(top.h)}</td><td></td></tr></table></div></div>
+    ${kayitYok ? '<div class="kart"><p class="sil">Kupon kaydı tablosu yok. <b>kupon_kayit.sql</b> dosyasını Supabase SQL Editor\'da çalıştırınca Kupon sekmesindeki "Kuponu kaydet" düğmesi çalışır.</p></div>' : kayitKart || '<div class="kart"><p class="sil">Henüz kayıtlı kuponun yok. Kupon sekmesinde kupon üretip "Kuponu kaydet"e bas.</p></div>'}`;
 }
 
 function bip() { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value = 880; g.gain.value = 0.08; o.start(); o.stop(c.currentTime + 0.25); } catch (e) {} }
@@ -246,6 +341,7 @@ function kolonlar(S) {
     let en = -9, k = 0; for (let j = 0; j < 3; j++) { const f = s.q[j] - s.c[j]; if (s.q[j] >= 0.25 && f > en) { en = f; k = j; } }
     return AD[k];
   });
+  S.forEach((s, i) => { if (s.sr && s.sr.yuksek && !s.m.result && den[i].length === 1 && den[i] !== "?") den[i] = s.sr.top === 0 ? "1X" : "X2"; });
   return {pick_safe:guv, pick_balanced:den, pick_aggressive:agr};
 }
 function cubuk(ad, a) {
@@ -274,17 +370,21 @@ async function yukle() {
   const {data: kuponlar, error} = await sb.from("coupons").select("id,season,week,status").order("season", {ascending: false}).order("week", {ascending: false}).limit(60);
   if (error) throw error; if (!kuponlar.length) return null;
   if (!kuponlar.find(k => k.id === durum.kuponId)) durum.kuponId = kuponlar[0].id;
-  const [r1, r2, r3, r4, r5] = await Promise.all([
+  const [r1, r2, r3, r4, r5, r6] = await Promise.all([
     sb.from("coupon_matches").select("*, predictions(*), odds_snapshots(*)").eq("coupon_id", durum.kuponId).order("match_no"),
     sb.from("external_inputs").select("*").eq("coupon_id", durum.kuponId).order("created_at"),
-    cached("gecmis", () => sb.from("coupon_matches").select("home,away,score,coupons(week,season)").not("result", "is", null).limit(1500)),
+    cached("gecmis", () => sb.from("coupon_matches").select("home,away,score,result,match_no,crowd_1,crowd_x,crowd_2,coupons(week,season)").not("result", "is", null).limit(1500)),
     cached("kanit", () => sb.from("predictions").select("coupon_match_id,p1,px,p2,coupon_matches(result,crowd_1,crowd_x,crowd_2,coupon_id)").limit(3000)),
-    cached("sc", () => sb.from("source_scorecard").select("*"))]);
+    cached("sc", () => sb.from("source_scorecard").select("*")),
+    cached("std", async () => { const r = await sb.from("standings").select("*"); return r.error ? {data: [], error: null} : r; })]);
   [r1, r2, r3, r4, r5].forEach(r => { if (r.error) throw r.error; });
   const S = r1.data.map(m => { const b = temel(m), g = r2.data.filter(x => x.match_no === m.match_no);
     return {m, b, g, q: b.p ? duzelt(b.p, g) : null, c: m.crowd_1 != null ? [m.crowd_1 / 100, m.crowd_x / 100, m.crowd_2 / 100] : null}; });
-  const gecmis = r3.data.filter(x => x.coupons).sort((x, y) => (y.coupons.season + String(y.coupons.week).padStart(3, "0")).localeCompare(x.coupons.season + String(x.coupons.week).padStart(3, "0")));
+  const gecmis = r3.data.filter(x => x.coupons).sort((x, y) => (y.coupons.season + String(y.coupons.week).padStart(3, "0") + String(y.match_no || 0).padStart(2, "0")).localeCompare(x.coupons.season + String(x.coupons.week).padStart(3, "0") + String(x.match_no || 0).padStart(2, "0")));
   durum.skorlar = Object.fromEntries(r1.data.map(m => [m.id, {s: m.score, r: m.result}]));
+  S.forEach(s => { const q = s.q; if (!q) return; const t = sirala(q)[0]; if (t === 1 || q[t] < 0.55) return;
+    const opp = t === 0 ? s.m.away : s.m.home; s.sr = surpriz(gecmis, opp, t === 0 ? "dep" : "ev"); s.sr.rakip = opp; s.sr.top = t; });
+  durum.std = r6.data || [];
   return {kuponlar, S, gecmis, kn: kanit(r4.data), sc: r5.data};
 }
 const haftaSecici = V => `<select id="hafta" aria-label="Hafta">${V.kuponlar.map(k => `<option value="${k.id}" ${k.id === durum.kuponId ? "selected" : ""}>${esc(k.season)} · ${k.week}. hafta (${esc(k.status)})</option>`).join("")}</select>`;
@@ -301,7 +401,7 @@ function detayHtml(s, gecmis) {
   return `<div class="det">${cubuk("Bot", b.t ? [pct(b.t.p1), pct(b.t.px), pct(b.t.p2)] : null)}${cubuk("Piyasa", o ? [pct(o.p1), pct(o.px), pct(o.p2)] : null)}${cubuk("Halk", [m.crowd_1, m.crowd_x, m.crowd_2])}${g.length && q ? cubuk("Girdili", q.map(x => Math.round(x * 100))) : ""}
     <div class="mut">Temel: ${esc(b.k || "veri yok")}${m.needs_review ? " · eşleşme kontrol bekliyor" : ""}${b.t && b.t.locked_at ? " · kilit " + zaman(b.t.locked_at) : ""}</div>
     ${b.t && b.t.rationale ? `<div class="gerekce"><b>Neden bu tahmin?</b> ${esc(b.t.rationale)}</div>` : ""}
-    ${formBlok(gecmis, m)}<div class="hv"></div><div class="mut" style="margin-top:6px">Kilit oyuncular: veri kaynağı henüz bağlı değil.</div>${gi}${form}</div>`;
+    ${surprizBlok(s)}${puanBlok(m)}${formBlok(gecmis, m)}<div class="hv"></div><div class="mut" style="margin-top:6px">Kilit oyuncular: veri kaynağı henüz bağlı değil.</div>${gi}${form}</div>`;
 }
 
 async function maclarGoster() {
@@ -319,8 +419,8 @@ async function maclarGoster() {
     const zam = dr === "canli" ? '<span class="rz canli">CANLI</span>' : dr === "biten" ? '<span class="rz">MS</span>' : `<span class="saat">${saatStr(m.kickoff)}</span>`;
     const gun = gunEtiket(m.kickoff);
     const kart = `<details class="mc ${dr} ${sinif}" data-i="${i}"><summary><div class="zam">${zam}<small>${gun}</small></div>
-      <div class="tms"><div class="tm"><span>${avatar(m.home)}${esc(kisa(m.home))}</span><b>${sk ? sk[0] : dr === "canli" ? "–" : ""}</b></div><div class="tm"><span>${avatar(m.away)}${esc(kisa(m.away))}</span><b>${sk ? sk[1] : dr === "canli" ? "–" : ""}</b></div></div>
-      <div class="tp2"><span class="pk">${pick ? esc(pick) + isr : "—"}${tas ? "*" : ""}</span><small>${q ? "%" + Math.round(q[top] * 100) + " " + AD[top] : ""}${fark == null ? "" : ` <i class="${fark >= 0 ? "up" : "dn"}">${fark >= 0 ? "▲" : "▼"}${Math.abs(fark)}</i>`}</small>${q ? spark(m.odds_snapshots, top) : ""}${q ? hareket(m.odds_snapshots, top) : ""}</div></summary>${detayHtml(s, gecmis)}</details>`;
+      <div class="tms"><div class="tm"><span>${avatar(m.home)}${esc(kisa(m.home))}${srk(m.home)}</span><b>${sk ? sk[0] : dr === "canli" ? "–" : ""}</b></div><div class="tm"><span>${avatar(m.away)}${esc(kisa(m.away))}${srk(m.away)}</span><b>${sk ? sk[1] : dr === "canli" ? "–" : ""}</b></div></div>
+      <div class="tp2"><span class="pk">${pick ? esc(pick) + isr : "—"}${tas ? "*" : ""}</span><small>${q ? "%" + Math.round(q[top] * 100) + " " + AD[top] : ""}${fark == null ? "" : ` <i class="${fark >= 0 ? "up" : "dn"}">${fark >= 0 ? "▲" : "▼"}${Math.abs(fark)}</i>`}</small>${q ? spark(m.odds_snapshots, top) : ""}${q ? hareket(m.odds_snapshots, top) : ""}${s.sr && s.sr.yuksek ? '<span class="hot" title="Rakip sürpriz üretebilir: banko korunmalı">🛡 koru</span>' : ""}</div></summary>${detayHtml(s, gecmis)}</details>`;
     const tablo = `<tr class="${sinif}"><td>${m.match_no}</td><td style="text-align:left">${esc(kisa(m.home))} – ${esc(kisa(m.away))}</td><td>${sk ? sk.join("-") : saatStr(m.kickoff)}</td><td>${q ? AD[top] + " %" + Math.round(q[top] * 100) : "—"}</td><td>${s.c ? AD[sirala(s.c)[0]] + " %" + Math.round(Math.max(...s.c) * 100) : "—"}</td><td><b>${pick ? esc(pick) + isr : "—"}</b></td></tr>`;
     const tick = `<span class="ti ${dr}">${dr === "canli" ? '<i class="nokta"></i>' : ""}${esc(kisa(m.home))} <b>${sk ? sk.join("-") : dr === "yaklasan" ? saatStr(m.kickoff) : "v"}</b> ${esc(kisa(m.away))}</span>`;
     return {dr, kart, tablo, tick, no: m.match_no, t: m.kickoff || ""};
@@ -335,7 +435,7 @@ async function maclarGoster() {
     ${geriSayim(S)}<div class="tiles"><div class="tile"><small>Oynanan</small><b>${biten}/${oge.length}</b><div class="ilr"><i style="width:${yuz(biten, oge.length)}%"></i></div></div>
       <div class="tile"><small>Bot isabeti</small><b>${say ? dogru + "/" + say : "—"}</b><span class="mut2">${say ? "%" + yuz(dogru, say) : "kilitli tahmin yok"}</span></div>
       <div class="tile"><small>Halk favorisi</small><b>${halkN ? halkD + "/" + halkN : "—"}</b><span class="mut2">${halkN ? "%" + yuz(halkD, halkN) : ""}</span></div></div>
-    ${liderlik(V)}<div class="chips" role="tablist">${[["tumu","Tümü"],["canli","Canlı"],["yaklasan","Yaklaşan"],["biten","Biten"]].map(([f, a]) => `<button class="chip ${durum.filtre === f ? "ak" : ""}" data-f="${f}">${a} <small>${sayi(f)}</small></button>`).join("")}
+    ${liderlik(V)}${puanKarti(S)}<div class="chips" role="tablist">${[["tumu","Tümü"],["canli","Canlı"],["yaklasan","Yaklaşan"],["biten","Biten"]].map(([f, a]) => `<button class="chip ${durum.filtre === f ? "ak" : ""}" data-f="${f}">${a} <small>${sayi(f)}</small></button>`).join("")}
       <span class="bos"></span><button class="chip ${durum.gorunum === "kart" ? "ak" : ""}" data-g="kart" aria-label="Kart görünümü">▦</button><button class="chip ${durum.gorunum === "tablo" ? "ak" : ""}" data-g="tablo" aria-label="Tablo görünümü">☰</button></div>
     <div class="sekme sut">${SUTUNLAR.map(([a, ad]) => `<button class="btn kucuk ${durum.sutun === a ? "sec" : ""}" data-c="${a}">${ad}</button>`).join("")}</div>
     ${gor.length ? (durum.gorunum === "tablo" ? `<div class="kart scroll"><table><tr><th>#</th><th>Maç</th><th>Skor</th><th>Bot</th><th>Halk</th><th>Seçim</th></tr>${gor.map(x => x.tablo).join("")}</table></div>` : gor.map(x => x.kart).join("")) : '<div class="kart">Bu filtrede maç yok.</div>'}
@@ -345,6 +445,8 @@ async function maclarGoster() {
   ic.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { durum.filtre = b.dataset.f; ana(); });
   ic.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { durum.gorunum = b.dataset.g; ana(); });
   ic.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { durum.sutun = b.dataset.c; ana(); });
+  ic.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { durum.lig = b.dataset.l; durum.pdAcik = true; try { localStorage.setItem("stb_lig", durum.lig); } catch (e) {} ana(); });
+  const pd = ic.querySelector(".pd"); if (pd && pd.addEventListener) pd.addEventListener("toggle", () => { durum.pdAcik = pd.open; });
   geriSayimBaslat(); document.getElementById("demo").onclick = () => uyar("⚽ GOL! (örnek)", "Galatasaray 1-0 Samsunspor · 23'");
   ic.querySelectorAll(".mc").forEach(d => d.addEventListener("toggle", () => { if (d.open && !d.dataset.h) { d.dataset.h = 1; hava(S[Number(d.dataset.i)].m, d.querySelector(".hv")); } }));
   ic.querySelectorAll(".ekle").forEach(b => b.onclick = async () => {
@@ -399,8 +501,14 @@ async function kuponSekmesi() {
   ic.innerHTML = `${haftaSecici(V)}<div class="kart"><h2>Bütçene göre kupon üret</h2><p class="sil">Bot, piyasa, halk ve dış girdilerden en uygun çiftleme ve üçlemeleri seçer.</p>
     <label class="mut">Bütçe (TL)<input id="bt" type="number" min="0" value="${durum.butce}"></label><label class="mut">Kolon fiyatı, TL (varsayım)<input id="fy" type="number" min="0" value="${durum.fiyat}"></label>
     <button class="btn uret" id="uret">Kupon üret</button></div>
-    ${taslak ? `<div class="kart">${butcePanel(taslak, kn)}</div>${tekler}${kaynakKarsilastir(S, taslak)}<button class="btn" id="kop">Kopyala</button><p class="mut2">Taslaktır: kilitli tahmin değildir, kayda geçmez. Kazanç garantisi yoktur.</p>` : ""}${guvenKarti(sc.data || [], kn)}`;
+    ${taslak ? `<div class="kart">${butcePanel(taslak, kn)}</div>${tekler}${kaynakKarsilastir(S, taslak)}<button class="btn" id="kop">Kopyala</button> <button class="btn ikinci" id="kay">Kuponu kaydet</button><div id="kmsg" class="mut2"></div><p class="mut2">Taslaktır: kilitli tahmin değildir, kayda geçmez. Kazanç garantisi yoktur.</p>` : ""}${guvenKarti(sc.data || [], kn)}`;
   haftaBagla();
+  if (taslak) document.getElementById("kay").onclick = async () => {
+    const b = taslak.butce, km = document.getElementById("kmsg"), var_ = b && b.kol;
+    const {error} = await sb.from("saved_coupons").insert({coupon_id: durum.kuponId, budget: Number(durum.butce) || null, price: Number(durum.fiyat) || null, kol: var_ ? b.kol : 1, picks: var_ ? b.picks : taslak.pick_safe,
+      singles: {pick_safe: taslak.pick_safe, pick_balanced: taslak.pick_balanced, pick_aggressive: taslak.pick_aggressive}, p12: var_ ? b.p12 : null, p13: var_ ? b.p13 : null});
+    km.textContent = error ? "Kaydedilemedi: " + error.message + " (kupon_kayit.sql çalıştırıldı mı?)" : "Kaydedildi. Sonuçlar geldikçe Karne sekmesinde görünür.";
+  };
   document.getElementById("fy").onchange = e => { durum.fiyat = e.target.value; ana(); };
   document.getElementById("uret").onclick = () => {
     durum.butce = document.getElementById("bt").value; durum.fiyat = document.getElementById("fy").value;
@@ -453,6 +561,10 @@ function butceKupon(S, cap) {
   const cov = i => S[i].q ? sec[i].reduce((t, k) => t + S[i].q[k], 0) : 0;
   const dag = () => { let d = [1]; for (let i = 0; i < n; i++) { const c = cov(i), nd = new Array(d.length + 1).fill(0); d.forEach((v, k) => { nd[k] += v * (1 - c); nd[k + 1] += v * c; }); d = nd; } return d; };
   const ge = (d, k) => d.slice(k).reduce((a, b) => a + b, 0), kolSay = () => sec.reduce((x, a) => x * Math.max(a.length, 1), 1);
+  const kor = [], korYok = [];
+  S.map((s, i) => ({s, i})).filter(x => x.s.sr && x.s.sr.yuksek && !x.s.m.result && x.s.q).sort((a, b) => (b.s.sr.oran || 0) - (a.s.sr.oran || 0)).forEach(({s, i}) => {
+    const eski = sec[i]; sec[i] = s.sr.top === 0 ? [0, 1] : [1, 2];
+    if (kolSay() <= cap) kor.push(i); else { sec[i] = eski; korYok.push(i); } });
   for (;;) {
     const p0 = ge(dag(), 12); let best = null;
     for (let i = 0; i < n; i++) {
@@ -465,7 +577,7 @@ function butceKupon(S, cap) {
     if (!best) break; sec[best.i] = best.yeni;
   }
   const d = dag();
-  return {kol: kolSay(), picks: sec.map(a => a.length ? a.slice().sort().map(k => AD[k]).join("") : "?"), p12: ge(d, 12), p13: ge(d, 13), kap: sec.reduce((t, _, i) => t + cov(i), 0)};
+  return {kol: kolSay(), picks: sec.map(a => a.length ? a.slice().sort().map(k => AD[k]).join("") : "?"), p12: ge(d, 12), p13: ge(d, 13), kap: sec.reduce((t, _, i) => t + cov(i), 0), kor, korYok};
 }
 function kanit(rows) {
   const goruldu = new Set(), hafta = new Set(); let n = 0, bb = 0, bc = 0, bh = 0, ch = 0;
@@ -485,7 +597,7 @@ function butcePanel(t, kn) {
   const oner = !kn.kapi ? `Katlama önerilmez: bot henüz halkı geçtiğini kanıtlamadı (${kn.hafta} hafta, ${kn.n} maç${kn.n ? `; hata puanı bot ${kn.bot.toFixed(3)}, halk ${kn.halk.toFixed(3)}` : ""}). Açılması için en az 4 hafta, 45 maç ve halkın altında hata gerekiyor. Şimdilik gölge mod.`
     : b.p12 >= 0.2 ? "Bu hafta uygun görünüyor: bütçeyi en fazla ×1,5 artırabilirsin (üst sınır ×2). Yalnızca kaybetmeyi göze alabileceğin tutarla." : "Bu hafta standart bütçe öneriliyor, artırma önerilmez.";
   return `<div class="tk"><b>Bütçe kuponu</b> <span class="mut">${b.kol} kolon · ${b.kol * (Number(durum.fiyat) || 10)} TL</span>${biletHtml(b.picks)}
-    <div class="mut">Model doğruysa ve maçlar bağımsızsa: en az 12 doğru %${(b.p12 * 100).toFixed(0)} · en az 13 doğru %${(b.p13 * 100).toFixed(0)} · beklenen kapsama ${b.kap.toFixed(1)}/15. Oynanmış maçlar sonuçla sabitlendi.</div><div class="oner">${oner}</div></div>`;
+    <div class="mut">Model doğruysa ve maçlar bağımsızsa: en az 12 doğru %${(b.p12 * 100).toFixed(0)} · en az 13 doğru %${(b.p13 * 100).toFixed(0)} · beklenen kapsama ${b.kap.toFixed(1)}/15. Oynanmış maçlar sonuçla sabitlendi.</div>${(b.kor && b.kor.length) || (b.korYok && b.korYok.length) ? `<div class="mut">🛡 Banko koruması (rakibi sürpriz üretebilen bankolar): ${b.kor.length ? "korunan maçlar " + b.kor.map(i => i + 1).join(", ") : "yok"}${b.korYok.length ? " · bütçe yetmediği için korunamayan: " + b.korYok.map(i => i + 1).join(", ") : ""}.</div>` : ""}<div class="oner">${oner}</div></div>`;
 }
 async function girdiGoster() {
   const ic = document.getElementById("icerik");
